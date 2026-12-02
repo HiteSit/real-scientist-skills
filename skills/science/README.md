@@ -1,13 +1,13 @@
 # Science
 
-A flow for scientific work where the next step depends on the last result. Agree one probe, inspect its evidence and choose what comes next. Repeat approved promotion cycles to organize, reuse and preserve work without closing unfinished science. Reading goes into a shared library; the notebook stays current authority.
+A flow for scientific work where the next step depends on what you learn. Frame a question, consult the shared library, develop a figure or document, or agree a probe and inspect its evidence. The notebook keeps track of a saved study; approved promotion cycles organize and preserve probe work for reuse.
 
 This is a draft and can change without warning. For the short version and the reasoning behind it, see the [main README](../../README.md).
 
 ## Skills
 
 - **[maintain-science](./maintain-science/SKILL.md)**: Set up or refresh a repo, migrate older record formats with approval, review a study, or curate the workflow across studies and probes without moving files.
-- **[experiment](./experiment/SKILL.md)**: Open or load a study, run and organize probes, checkpoint findings, and compare them when you're ready to decide. You start it.
+- **[experiment](./experiment/SKILL.md)**: Frame or load a study, run and organize agreed probes, checkpoint findings, and compare them when you're ready to decide. You start it.
 - **[curate-probe-tree](./curate-probe-tree/SKILL.md)**: Name a probe directory and what you want to inspect or use next. It arranges the files around that purpose, checks live references and records moves for recovery.
 - **[promote](./promote/SKILL.md)**: Roll over probe batches, preserve evidence and technically promote supported work after tree approval, checking consumers and rebuilding one connected scientific map. You start it.
 - **[scientific-map](./scientific-map/SKILL.md)**: Build or refresh one offline project HTML map with a tab per study. You can run it at any stage; promotion also calls it.
@@ -16,14 +16,14 @@ This is a draft and can change without warning. For the short version and the re
 
 ## How the flow works
 
-- **Plan one probe at a time.** A probe is a small experiment, usually one session's work. A new study starts with one agreed probe and a short list of ideas; each later probe is chosen with you when it's next.
+- **Choose probes when needed.** A study opens with a question. If you already know the first probe you want, it can start immediately; later possibilities stay ideas until chosen.
 - **Start from the standard answer.** An LLM answers from the peak of a Gaussian: it gives the answer most represented in its weights, the one it met most often in training. Before running, the agent says that standard answer out loud and what it rests on: evidence, a source, or only what it learned; "unknown" is fine. The probe then shows where reality sits: at the peak, where the standard answer holds, or out in the tail, where the surprises and the real findings are. The result says how far from the standard answer it landed and what that changes.
-- **Start from a direction.** Results are allowed to change the direction. Each change is logged against the probe that caused it.
+- **Start from a direction.** Evidence and decisions can change it. The notebook records what prompted each change.
 - **Scratch is free, shared homes are agreed.** Promotion extends the existing project layout. Organization does not require parameterizing or refactoring a validated method.
 - **Show results.** Each probe ends with a short brief and plots, and one dashboard shows the whole study.
 - **Keep dead ends and mistakes.** A dead end stays in the record, so nobody repeats it without reason. A probe that was run wrong is fixed in place, the fix is logged in its README, and the mistake becomes a lesson the agent checks before every later probe.
 - **You decide when to interpret.** The agent records observations now. You can discuss one immediately or compare several later. Asking for a comparison does not choose a winner. A probe is dropped only when you say so.
-- **One study per session, many studies at once.** `/experiment <study>` loads a study in any session, tells you where it stands, and keeps the conversation on it. A new name opens a new study. Several studies run side by side, each in its own session. When you ask about another study, the agent records it and gives you the command for a new session.
+- **One study per session, many studies at once.** `/experiment <study>` loads an existing study or frames a new one in chat. Several studies can run side by side. For work that belongs to another study, the agent follows your choice of home.
 - **One data authority.** User inputs and approved general source/prepared/reference datasets live in shared data with provenance/checksums. Other fetched data stays probe-local until approved promotion; workflow databases and run outputs stay with the workflow.
 - **Keep history scoped.** Studies share the current checkout by default. Authorized checkpoints include exact study and approved shared/main-tree paths, not other sessions' work or heavy files. Probe and cycle tags keep earlier versions reachable.
 - **Use two voices.** The whole notebook, maps and dashboards default to concise operational English; `STUDY.md` keeps natural, direct narrative and its frozen starting record. [Presentation voices](./lab-notebook/SKILL.md#presentation-voices) defines the style target, preservation rules and project overrides.
@@ -34,7 +34,7 @@ This is a draft and can change without warning. For the short version and the re
 /maintain-science        configure or refresh a repo; later, review a study, migrate records or curate the workflow
       │
       ▼
-/experiment <study>      load the study and focus on it; a new name opens it (short grilling, first probe)
+/experiment <study>      focus on the study; for a new name, frame the question and open it when asked
       │
       │  then, as you lead:
       │    start a probe   choose it with you, state the expectation, run it in probes/NN-<slug>/
@@ -70,17 +70,19 @@ All of this goes into `.science/SETUP.md`. The initial branch is recorded as the
 
 `/experiment <study>` means: **this conversation is about this study.** It reads the study's notebook and tells you where things stand: the question and current direction, the probes still open and what they wait for, the latest evidence, and the ideas for what could come next. Loading changes nothing. From there it follows you: explain what was done, keep working on an open probe, start a new probe, fix one, or just talk. Without a study name, it lists your studies and asks.
 
-If the study doesn't exist yet, `/experiment <new-name>` opens it first. It asks you a short round of questions, like Matt's `grilling`, each with a recommended answer you can accept in a word: the question, a starting hypothesis (or "unknown"), the system, what an answer would look like, the constraints. Whatever your message already said, it doesn't ask again. Questions that need reading go to the library and to `desk-research` straight away. `domain-modeling` keeps the vocabulary precise, which helps a lot in fields full of jargon.
+With a new name, the agent helps frame the question: what you think is happening, which system and constraints matter, and what an answer would look like. The working title and premises can stay in chat. “Recheck yesterday's totals; don't save anything” gets an answer without changes to the notebook, glossary or library.
 
-It stops as soon as a first probe can be planned, and you agree that **first probe**. Everything else you mentioned goes on a short list of **ideas**: possible next probes, never a schedule. Plan ten experiments up front and the second makes eight of them pointless, so each later probe is chosen with you when it's next. The starting direction goes into `STUDY.md` and stays frozen; the study's folder `.science/<study>/` opens with its notebook, is committed as `<study>: open`, tagged `<study>/open`, and the first probe starts.
+Ask to open the study, or accept its framing for saving, and the agent writes `STUDY.md` and `NOTEBOOK.md`, with the usual authorized opening checkpoint. A first probe is optional: if agreed for now, it starts straight away. Otherwise the study can stand on its framing alone. The probe folder appears when a probe starts; the dashboard is built for recorded results or when requested.
 
-The session then stays with that study. If you ask about something that belongs to another study, the agent records it where it belongs and gives you the command for a new session (`/experiment <other-study>`).
+An overview you want to keep goes in the shared library. “Make v3 of this figure” uses the figure's approved home and version convention; the notebook can link that version when useful. Neither needs a probe number. A written comparison can also be the first probe if that is the investigation you agree to run.
+
+The session then stays with that study. If an ask belongs to another study, the agent suggests its home and gives you the command for a new session (`/experiment <other-study>`).
 
 For substantial agreed work, the lead assigns one high-effort worker where supported. Its brief identifies the question, records, owned paths and checks. The worker takes that scope through execution, reporting, verification and authorized local checkpoints. Only the lead asks you for a decision. If workers cannot commit, the lead takes the verified handoff; if no worker is available, the lead works inline.
 
 ### Probes
 
-A probe is the smallest run that reduces a relevant uncertainty. Each one goes like this:
+A probe is the smallest agreed investigation that reduces a relevant uncertainty. Each one goes like this:
 
 1. **Choose it with you.** From your ask, from what the last result suggested, or from the ideas list. Before it runs, the agent tells you the standard answer it starts from (the one most represented in its weights, the peak of the Gaussian) and what that rests on: previous evidence, a library source, or only what it learned. "Unknown" is fine. An explicit hypothesis test or method validation also records its test criterion.
 2. **Run it** at its notebook-linked location: a new question starts in `.science/<study>/probes/NN-<slug>/`; unfinished work rolled into a cycle continues there under the same ID. The experiment handles ordinary naming, safe moves, live link repairs and documentation needed to rerun or inspect the work. Captured receipts stay unchanged. A crash is fixed at that record; long jobs resume through `/experiment <study>`.
@@ -123,7 +125,7 @@ Sometimes a recorded probe turns out to have been run wrong: a bug, a wrong inpu
 
 ### Desk research and the library
 
-Some questions need reading, not running: papers, software and tool documentation, reviews, database documentation. `desk-research` answers them, and keeps every answer in the **library**, `.science/library/`. The library belongs to no study: once a question is answered, every study can reuse the page. It's a simple take on Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): an index the agent reads first, an append-only log, and markdown pages the agent writes and keeps current, with the raw search results saved beside them.
+Some questions need reading, not running: papers, software and tool documentation, reviews, database documentation. `desk-research` keeps an overview, bibliography or other answer you want saved in `.science/library/`. This shared library belongs to no study: once a question is answered, every study can reuse the page. It's a simple take on Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): an index the agent reads first, an append-only log, and markdown pages kept current with the raw search outputs saved beside them.
 
 Desk research only reads. When an answer points to data a probe will load (a database export, a published dataset, a model checkpoint), the page names it with its source, release and licence, and the probe that needs it downloads it. Where each kind of data lives:
 
@@ -145,7 +147,7 @@ Desk research only reads. When an answer points to data a probe will load (a dat
 2. **Research.** Otherwise one background subagent per question searches, using the tools your agent has (Scite, Semantic Scholar, OpenAlex and similar) before falling back to web search. Every search is saved as the tool returned it, with the query that produced it.
 3. **Write the page.** The main agent alone writes the page, the index line and the log entries, so parallel studies never collide on the library, and commits it as `library: <slug>`.
 
-Studies only link to library pages: `STUDY.md` lists them under **Background**, probes name them under **Builds on**, and the notebook's **Library** section lists what the study uses.
+Studies link to library pages instead of copying them: **Background** records sources used at opening, a probe can cite them under **Builds on**, and the notebook's **Library** lists what the study uses. Without a saved study, you get the page link.
 
 ### Promote
 
@@ -193,12 +195,12 @@ The record tree below lives under `.science/`; approved reusable homes and the s
   library/                    what you read: papers, software docs; index, log, pages, searches
   data/                       user inputs and approved shared datasets, if configured here
   <study>/                    one folder per study
-    STUDY.md                  starting direction, background, first probe and ideas, frozen; Promoted and Outcome lines added at the end
+    STUDY.md                  frozen starting direction, background, first probe if agreed, and ideas; later Promoted and Outcome entries
     NOTEBOOK.md               question, branch, current direction, map (threads and probe blocks), log, ideas, lessons, library links, dead ends, drift log
-    dashboard.html            one dashboard for the study, updated whenever a result is recorded
+    dashboard.html            one dashboard, built for recorded probe results or on request
     _promotion_<title>_<date>/ README, manifest.json and physical numbered probe homes:
       promoted/ retained/ discarded/ active/   plus relative links to current asset homes
-    probes/                   current new-question batch; empty immediately after rollover
+    probes/                   created for the first new probe; empty immediately after rollover
       NN-<slug>/              stable ID/name; later physically moved into an approved cycle
         README.md             thread, asked, plan, method, result, reading, revisions
         .gitignore            this probe's large outputs
@@ -233,14 +235,14 @@ Every commit message starts with its study, and tags mark the moments worth comi
 
 - **Study**: one investigation around one question.
 - **Direction**: where the study is heading now. The starting one is frozen in `STUDY.md`; the current one lives in the notebook.
-- **Probe**: one small experiment, usually one session's work.
+- **Probe**: one agreed investigation that reduces a relevant uncertainty.
 - **Probe state**: open, evidence, dropped or promoted, kept in the notebook.
 - **Ideas**: agreed possibilities, including unexecuted alternatives to the same question; chosen work becomes an ordinary next probe.
 - **Expectation**: the provisional result and its basis, recorded before running; "unknown" when there is no defensible expectation.
 - **Lab notebook**: a map from the question to the probes, updated at every operation: threads, each probe's intent and result, a short log, ideas and lessons.
 - **Revision**: an in-place fix of a probe that was run wrong. The probe keeps its number, and its README says what was wrong and what changed.
 - **Lesson**: a rule drawn from a mistake, read before each probe.
-- **Drift log**: every change of direction, each citing the probe that caused it.
+- **Drift log**: changes of direction and the evidence or decisions that prompted them.
 - **Library**: the repo's shared reading, kept by `desk-research`: one page per question, with the searches behind it.
 - **Dead end**: an approach the evidence gave reason to stop pursuing, kept so nobody repeats it without reason.
 - **Home branch**: the branch on which the repo's science work started, recorded at initial setup.

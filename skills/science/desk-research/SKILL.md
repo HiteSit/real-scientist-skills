@@ -6,9 +6,9 @@ license: MIT
 
 # Desk Research
 
-**Desk research** answers a question by **reading** what already exists: academic papers, software and tool documentation, reviews, database documentation, standards. It is the sister of the bench work in probes: nothing is run, things are found, read and saved.
+**Desk research** answers a question by reading existing sources: academic papers, software and tool documentation, reviews, database documentation, standards. For a chat-only answer, consult sources read-only and answer with citations. The library workflow below is for reading the user wants to keep, including an overview or bibliography.
 
-Everything it finds goes into the **library**, `.science/library/`: one shared collection for the whole repo, belonging to no study. Studies link to library pages; the pages themselves never name a study, so any later study can reuse them. The library follows the spirit of Karpathy's LLM Wiki in its simplest form: an index read first, an append-only log, and markdown pages the agent writes and keeps current, with the raw search outputs saved beside them.
+Keep saved reading in the **library**, `.science/library/`: one shared collection for the whole repo. Studies link to pages; pages never name a study, so later studies can reuse them. Read the index first, append searches and page changes to the log, and keep the raw search outputs beside the pages they support.
 
 Desk research reads; it downloads no data. When the answer points to data a probe will load (a database export, a published dataset, a model checkpoint), the page names it with its source, release and licence, and the probe that needs it fetches it into its own folder (see **Data** in `lab-notebook`).
 
@@ -79,6 +79,6 @@ Every question starts here. Read `index.md` and open the pages that look relevan
 3. **Keep working while they read.** The caller goes on with whatever does not depend on the answer.
 4. **Check each report**: every claim cited, every search saved as returned, every data source the answer points to named with its release and licence. Send anything missing back to the same subagent.
 5. **Write the page yourself.** You alone write pages, `index.md` and `log.md`, so parallel subagents and parallel studies never collide on the shared files. Write or extend the page, add or update its index line, append the log entries.
-6. **Commit the library**: `git add .science/library`, then `git commit -m "library: <slug>" -- .science/library` (see **Commits and tags** in `lab-notebook`).
+6. **Checkpoint the library**: use `library: <slug>` for the verified page, search receipts and relevant index/log changes under **Commits and tags** in `lab-notebook`.
 
-Done when every question has a committed page and an index line. Report each page to the caller, one line with its link. The caller links it from its study: a **Background** line in `STUDY.md`, a probe's **Builds on**, or a line under the notebook's **Library**.
+Done when each saved answer has a page with sources and provenance, an index line and an authorized checkpoint or reported blocker. Return each page's link. With a saved study and write scope, link it from the opening **Background**, the notebook's **Library** or the relevant probe's **Builds on**. Without a saved study, the link is enough.

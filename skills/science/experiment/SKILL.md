@@ -1,29 +1,29 @@
 ---
 name: experiment
-description: Open or resume a study, run and record probes, and compare their findings when you're ready to decide.
+description: Frame or resume a study, follow its question, and run and record probes when agreed.
 license: MIT
 disable-model-invocation: true
 ---
 
 # Experiment
 
-`/experiment <study>` **loads** a study and **focuses** the session on its folder, `.science/<study>/`: from here on, the conversation is about this study. Loading changes nothing in the study. After it, follow the user: they may want what was done explained, more work on an open probe, the next probe, a fix, or just a discussion. The sections below are the procedures to reach for when their ask needs one.
+`/experiment <study>` focuses the conversation on a study. An existing study loads without changes; a new name is a working title until the user asks to open the study or accepts its framing for saving. Follow the ask: discussing the premises, a literature overview or successive versions of a figure can be the whole investigation, or part of one that also needs probes.
 
 The study's **direction** is allowed to **drift**. `STUDY.md` is where the study started, and it stays frozen; each probe follows the evidence and the user's choices, wherever that leads. Every move away from the starting direction is logged.
 
 Watch the **axis** throughout. When an ask or result leaves it, use **Off-axis** in `lab-notebook`. Follow the user's stated choice of home; if none was given, settle it before creating anything.
 
+If the user asks “recheck the totals; don't save anything,” inspect the evidence and answer in chat. Leave files alone, including the glossary, library and notebook. For a figure or document they want saved, follow its version convention in its approved home; use a study-local path if there is no such home and the agreed scope covers it. Link the actual version from the relevant notebook context only when useful and in scope. A version is not a probe number.
+
 ## Load the study
 
-1. Read `lab-notebook` for the tree, record formats, probe states and shared-checkout rules. Read `.science/SETUP.md` for the domain and stack; if it is missing, tell the user to run `/maintain-science` to configure the repo before running experiments.
-2. **Pick it.** With `/experiment <study>` and the folder `.science/<study>/` present, load it. With a name whose folder does not exist, go to **Open a new study**. Without a name, list the studies (folders under `.science/` with a `STUDY.md`): for each, open or closed, its question, its open probes and current direction, from `NOTEBOOK.md`. Ask which one to load, or the name of a new one.
-3. **Check the branch.** Compare the current branch with the notebook's **Branch**. When they differ, tell the user and ask: continue here (update **Branch** in the study's next commit), or stop so they can move to the recorded branch. This session stays on whatever branch it found.
-4. **Check the folder.** Uncommitted changes inside `.science/<study>/` are a previous session's unfinished work: show them and ask the user what to do with them. Changes anywhere else belong to other sessions; leave them alone.
-5. **Orient.** Read `NOTEBOOK.md` (direction, map, log, ideas, lessons, dead ends) and cycle manifests. Follow each stable probe ID's current notebook href, including unfinished probes in earlier-cycle `active/`; do not assume `probes/NN-<slug>/`. Resolve working/data homes and inspect the current batch, which may be empty after rollover. Summarize question, evidence, open or partially promoted probes, remaining work and agreed ideas. If records disagree, flag the conflict and suggest `/maintain-science` for a review instead of guessing paths or moving records.
+1. **Pick it.** With a name, load the study's `STUDY.md` and `NOTEBOOK.md` if present; for a new name, see **Open a new study**. Without a name, list the studies (folders under `.science/` with a `STUDY.md`): for each, open or closed, its question, open probes and current direction. Ask which one to load, or the name of a new one.
+2. **Orient.** Read `lab-notebook` for the record formats. Follow each stable probe ID's current notebook href and applicable cycle manifests, including unfinished probes in earlier-cycle `active/`; do not assume `probes/NN-<slug>/`. For existing probes, resolve working/data homes and inspect the current batch, which may be empty after rollover. Summarize the question, current direction, evidence, open or partially promoted probes, remaining work and agreed ideas. If records disagree, flag the conflict and suggest `/maintain-science` for review rather than guessing paths or moving records.
+3. **Before writing to an existing study**, compare the current branch with the notebook's **Branch**. If they differ, ask whether to continue here (update **Branch** in the next study commit) or stop. Show uncommitted changes inside the study and settle how to handle them before writing; leave other sessions' work alone. These checks do not block discussion.
 
 Done when the user has that summary. When their `/experiment` message already asked for something, go on to it.
 
-This session is now **bound** to the study: it writes inside `.science/<study>/`, plus explicitly approved shared-data or main-tree paths through setup/promotion. When an ask belongs to another study (see **Off-axis** in `lab-notebook`), record it where the triage says, then give the command for a new session: `/experiment <other-study>`.
+This session stays with one study. Write only in its agreed scope, including any explicitly approved artifact or shared paths. When an ask belongs to another study (see **Off-axis** in `lab-notebook`), follow the user's choice of home and give `/experiment <other-study>` for a new session.
 
 ## Who runs the experiment
 
@@ -37,19 +37,17 @@ At meaningful milestones and before pausing, switching probes or handing off, us
 
 ## Open a new study
 
-A **direction** is not a spec, and this interview is short: the probes answer what it leaves open, and the notebook records every move.
+1. **Frame the question.** Read the material the user gives you, relevant glossary terms and existing library pages. Use `domain-modeling` when a term needs clarification; save a glossary change only within the agreed write scope. In short `grilling` rounds, settle only the premises that matter: the question, starting hypothesis (or “unknown”), system, what an answer would look like and constraints. Stop when you can deliver what the user asked for, not when you can invent a run.
+2. **Use the right home for reading.** Check `.science/library/index.md` first. Use `desk-research` for an overview or bibliography to keep; if the request is chat-only, use sources read-only. Reading may settle the question. Return the library page link if there is no saved study.
+3. **Open when requested.** Show the framing in chat while it is a draft. When the user asks to open the study or accepts the framing for saving, use an unused slug and write `STUDY.md` and `NOTEBOOK.md` in the `lab-notebook` format. Freeze the accepted starting direction; include **First probe** only if one is already agreed. Fill in the notebook's **Question**, **Branch**, **Current direction**, agreed **Ideas** and relevant **Library** links; the **Map** and **Log** start empty. Checkpoint `<study>: open` and tag `<study>/open` under the existing authorization rules.
 
-1. **Gather.** Read `GLOSSARY.md` for the agreed vocabulary, `.science/library/index.md` for what the repo already knows, and anything the user passes (a file, an issue, a previous study) in full. Finding facts is your job: look them up instead of asking. Call the Skill tool with `domain-modeling`, so terms are challenged and written to `GLOSSARY.md` as they crystallise. If this session already holds a study, triage the ask against its axis first: a question that belongs there becomes a probe there, not a new study.
-2. **Grill the direction** in rounds, the way `grilling` does: numbered questions, each with your recommended answer, worded so "yes" accepts it. Cover what the user's message has not already settled: the **question**, the **starting hypothesis** (or "unknown"), the **system**, **what an answer looks like**, the **constraints**. Questions that need reading, not the user, go to the library; for each one it cannot answer yet, call the Skill tool with `desk-research` at once, and keep asking about what does not depend on it.
-3. **Agree the first probe.** Stop grilling as soon as a first run can be planned that reduces a named uncertainty, and agree that probe with the user. Everything else the user mentioned becomes a line under **Ideas**; a piece that asks a different question goes under **Spin-offs** for its own `/experiment` run.
-4. **Draft `STUDY.md`** in the `lab-notebook` format, folding in the library pages the framing used under **Background**. Every section is a best current guess, not a commitment; mark what is open as unknown. Show it, iterate until the user accepts it, and name the study with a short slug unused under `.science/`.
-5. **Open it.** Write `STUDY.md` (its starting sections frozen from here on) and `NOTEBOOK.md`: **Question** and **Branch** filled in, the current direction from `STUDY.md`, an empty **Map** and **Log**, the **Ideas** list, the **Library** list started from **Background**. Create an empty `probes/` folder and the study dashboard. Commit `<study>: open` and tag it `<study>/open`.
-
-Done when the starting records exist and the opening checkpoint is made or accounted for. Start the agreed first probe unless the user says otherwise.
+Opening alone needs no `probes/` folder or dashboard. If a first probe was requested and agreed, go straight to **Start a probe** and run it in this flow unless the user asked to defer. Otherwise the opening records are sufficient.
 
 ## Start a probe
 
-1. **Choose it with the user.** The next probe comes from the user's ask, the last result's **Suggests**, or the **Ideas** list. When the choice is open ("what should we do next?", "we are running X, but the aim is Y"), work it out in rounds, the way `grilling` does. A good probe is the **smallest run that reduces a relevant uncertainty and updates the working picture**. Prefer reusing promoted protocol steps over scratch copies of them, and existing library pages over new reading. Check the plan against every entry under **Lessons**.
+Read `.science/SETUP.md` for the domain, stack, data and compute route before running a probe. If it is missing, tell the user to run `/maintain-science` to configure the repo first.
+
+1. **Choose it with the user.** The next probe comes from the user's ask, the last result's **Suggests**, or the **Ideas** list. When the choice is open (“what should we do next?”), work it out in short `grilling` rounds. A good probe is the **smallest investigation that reduces a relevant uncertainty and updates the working picture**. A written comparison can be a probe when agreed as such. Prefer existing protocol steps and library pages to scratch copies or repeat reading. Check the plan against **Lessons**.
 2. **Look at open probes** under **Probe states** in `lab-notebook`: finished agreed work with inspected/recorded results becomes `evidence`; pending jobs, analysis, discussion or partial-component work stays `open`. Say what remains.
 3. **Create a new question** in `probes/NN-<slug>/` using the numbering and **Ideas** rules in `lab-notebook`. A cycle never resets numbering. Continuing an unfinished probe instead uses its existing ID at the notebook-linked cycle location, without copying it into `probes/`. For a new probe, write **Thread**, **Asked** and **Plan** with **Builds on**, **Expectation**, applicable **Test criterion** and working homes. Add its `open` block with the actual record href and log line, then remove its agreed idea. Checkpoint only under repository authorization.
 4. **Tell the user** in a few lines what you expect, why, and which uncertainty the probe addresses; say when the expectation is only an agent guess or is unknown. When the plan matches what the user already chose, go straight on; when it departs from it, wait for them.
@@ -100,6 +98,6 @@ Done when the correction is recorded, its checkpoint or blocker is reported, and
 
 ## Close the study
 
-If the evidence answers the question, offer to close the study. If the user already asked to close it, record that choice. Account for open work without inventing outcomes. Add the answer or reason for stopping and the supporting probes to **Current direction** and the append-only **Outcome** in `STUDY.md`. Checkpoint `<study>: close` and tag it `<study>/close` under the repository's authorization.
+If the evidence answers the question, offer to close the study. If the user already asked to close it, record that choice. Account for open work without inventing outcomes. Add the answer or reason for stopping and its basis (probe, source or artifact as applicable) to **Current direction** and the append-only **Outcome** in `STUDY.md`. Checkpoint `<study>: close` and tag it `<study>/close` under the repository's authorization.
 
 When the user stops for the day, checkpoint any remaining coherent work without closing the probe or study. `/experiment <study>` picks up from that record.

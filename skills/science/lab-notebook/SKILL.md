@@ -6,7 +6,7 @@ license: MIT
 
 # Lab notebook
 
-A **study** is one investigation around one question, living in its own folder `.science/<study>/`. It moves forward one **probe** at a time: a small run, chosen with the user once the results before it are in. The **lab notebook** is the study's single source of truth for where it stands.
+A **study** is one investigation around one question. Once opened, it lives in `.science/<study>/`; the **lab notebook** is its single source of truth for where it stands. A study can work from sources, develop a figure or document, or run agreed **probes** as the question requires.
 
 All studies share the current branch and checkout by default, each session writing only its own approved paths. The **library** (`.science/library/`, see `desk-research`) holds what is read. The **data folder** (`data/` or `.science/data/`, as `SETUP.md` records) holds user inputs and explicitly approved shared source/prepared/reference datasets. Other fetched or produced probe data stays in its probe until approved promotion.
 
@@ -33,14 +33,14 @@ Record agreed project overrides in `.science/SETUP.md`.
   <study>/
     STUDY.md                  frozen starting direction; append-only Promoted and Outcome
     NOTEBOOK.md               question, current direction, map of threads and probes, log, ideas, lessons, drift log
-    dashboard.html            the study's one live dashboard, grown probe after probe
-    dashboard.<ext>           the script that builds it
+    dashboard.html            one live dashboard, built for recorded probe results or on request
+    dashboard.<ext>           its builder, when needed
     _promotion_<title>_<date>/ README, manifest.json and physical rollover; see promote
       promoted/              numbered probe directories, plus relative links to reusable homes
       retained/              numbered evidence directories, plus relative links as appropriate
       discarded/             numbered retired directories, preserved not deleted
       active/                numbered unfinished probes continuing under their existing IDs
-    probes/                  current new-question batch; empty immediately after rollover
+    probes/                  created for the first new probe; empty immediately after rollover
       NN-<slug>/             stable ID/name, later physically moved into an approved cycle
         README.md             thread, asked, plan, method, result, reading, revisions
         .gitignore            this probe's heavy outputs
@@ -86,7 +86,7 @@ If an earlier edit overwrote a frozen passage, restore it only when a dated orig
 Two sections at the end only grow, one line at a time:
 
 - **Promoted**: append-only cycle entries naming components, sources, current homes, reuse limits, cycle record and checkpoint tag (or pending authorization). Organization alone never changes the scientific outcome.
-- **Outcome**: one line when the study closes: the answer, or why it was dropped, and the probes behind it.
+- **Outcome**: one line when the study closes: the answer or why it stopped, with the evidence behind it.
 
 ```markdown
 # <Study title>
@@ -104,7 +104,7 @@ Two sections at the end only grow, one line at a time:
 ## Background
 - [<page title>](../library/<slug>.md): <what it settled for the framing>
 ## First probe
-<what it finds out, and why it comes first>
+<include this section only for a probe agreed at opening: what it finds out and why it comes first>
 ## Ideas
 - <a probe or reading the user mentioned for later>
 
@@ -112,8 +112,10 @@ Two sections at the end only grow, one line at a time:
 - `<title>`: [cycle](_promotion_<title>_<date>/README.md); components <names>, from NN-<slug>; homes <paths>; limits <scope>; tag `<study>/promotions/<title>-<date>` (or pending)
 
 ## Outcome
-<answered | dropped>: <one line, with the probes behind it>
+<answered | dropped>: <one line, with the evidence behind it>
 ```
+
+Omitting **First probe** is a valid starting record. If one is chosen later, record its start in its README and the notebook; leave the frozen framing as it was.
 
 ## NOTEBOOK.md
 
@@ -186,7 +188,7 @@ Keep the notebook to these sections. What a probe needs to say goes in its block
 
 The study's **axis** is its current direction plus its open probes and ideas. An ask or a result is **off-axis** when the axis does not cover it: the user asks about a system, quantity or comparison the direction never names; a result can only be explained by a question the study does not hold; an open probe starts reaching for a second question.
 
-Notice it whenever it happens, not only after a result: mid-run, mid-discussion, in a side question. Answering the user in prose is fine, but the answer alone is lost; every off-axis item lands in the notebook once the user confirms where.
+Notice it whenever it happens, not only after a result: mid-run, mid-discussion, in a side question. If the user wants only an answer, respond in chat. Record an off-axis item once the user confirms its home and saving is in scope.
 
 Triage it into one of three homes, testing in this order:
 
@@ -196,7 +198,7 @@ Triage it into one of three homes, testing in this order:
 
 A new study runs **in parallel** with this one. Several studies at once is the normal shape of the work: each is its own folder and its own session, in the same checkout. A spin-off that builds on this study's probes names them (`<study>/NN-<slug>`) under **Builds on** and reads them in place. Promotion is not the way to share work between studies; promote a step only when it has earned a place in the protocol on its own merits.
 
-A **session is bound to one study**, so give the user `/experiment <study>` for the other study in a new session. It opens the study if it does not exist. If the user has not decided the item's home, name the item, recommend a home and ask before creating anything. Follow an explicit choice without asking again. When the item changes this study's direction, add a **Drift log** entry citing the ask or probe that raised it.
+A **session is bound to one study**, so give the user `/experiment <study>` for the other study in a new session. A new name starts the framing conversation. If the user has not decided the item's home and wants it kept, recommend a home and ask before creating anything. Follow an explicit choice without asking again. When a recorded item changes this study's direction, add a **Drift log** entry citing the ask or probe that raised it.
 
 ## Probe README
 

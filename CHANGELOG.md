@@ -2,6 +2,10 @@
 
 Releases are tagged from `v0.1.0` on, made with `gh skill publish`. Matt Pocock's releases are in [his CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md) and arrive here through the weekly upstream sync.
 
+## 2026-12-02
+
+- `/experiment` can frame or open a study without a first probe. Literature reviews and versioned artifacts can be the whole study; an agreed first probe can still start immediately.
+
 ## 2026-11-26
 
 - Ask `/maintain-science` to “curate the workflow” across the repo or just the studies and probes you name. It repairs live records, traces existing commits and accounts for outstanding `.science/` changes without moving files. Authorized checkpoints include only verified work with clear ownership.

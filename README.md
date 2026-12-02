@@ -7,7 +7,7 @@
 
 Built on [Matt Pocock's skills for real engineers](https://github.com/mattpocock/skills).
 
-Agent skills for reproducible scientific experiments with any coding agent. Agree on one experiment at a time, record the expected result before running it, and use the evidence to choose what to run next. Every run leaves a Git-tracked lab notebook and rerunnable files.
+Agent skills for scientific studies with any coding agent. Discuss the premises, review the literature, develop a figure, or run a probe. When a run is useful, agree on one at a time, record the expected result, and use the evidence to decide what comes next.
 
 <p align="center">
   <img src="./assets/flow.svg" alt="An IDE where /experiment opens a study, the agent reads the literature into a shared library and asks you to choose at each step, four probes appear one after another, one is dropped, and /promote turns the other three into the protocol under src/" width="100%">
@@ -24,16 +24,16 @@ https://github.com/user-attachments/assets/155b6bd3-aa72-4782-982f-cd4c7ec5e4ea
 
 Matt's engineering flow plans the whole route first: `/to-spec` writes down the goal, `/to-tickets` splits it into tickets, and `/implement-spec` builds them, many in parallel. That works because software is predictable once you agree on what to build.
 
-Research and scientific exploration aren't. You learn what's relevant by running something and looking at the result. So the science flow agrees one experiment, called a probe, at a time. Each observation goes in the notebook while it is fresh. You can compare several probes later before deciding which direction to take.
+Research and scientific exploration aren't. Sometimes reading or discussion answers the question. When it takes a run to learn what matters, agree on one probe at a time. Record each observation while it's fresh. You can compare several probes later before deciding what to do next.
 
 Ask a language model a question without steering it, and it gives you the most common answer, the middle of everything it has read. New findings sit away from that middle, and only a clear intention moves the work away from it, away from what you could call AI slop. So before each run the agent writes down the standard answer, and the result shows how far from it reality lands. That distance is what makes the work worth doing, and a rough measure of how unique it is.
 
 |                    | Engineering flow                    | Science flow                                         |
 | ------------------ | ----------------------------------- | ---------------------------------------------------- |
 | The unknown        | How to build it                     | What's relevant, and so what to do next              |
-| Plan               | Every ticket, up front              | The first probe and a list of ideas; each next probe chosen when it's next |
-| Shape of the work  | A task graph, run in parallel       | Agreed probes; findings can be interpreted together |
-| Where work happens | Feature branches, into the codebase | Scratch probes in a study folder; the main tree changes only by promotion |
+| Plan               | Every ticket, up front              | Starting direction; choose a probe only when a run is useful |
+| Shape of the work  | A task graph, run in parallel       | Reading, artifact versions or agreed probes; findings can be interpreted together |
+| Where work happens | Feature branches, into the codebase | Shared library and study folder; reusable work moves by approved promotion |
 | The starting doc   | A spec, which is a contract         | A direction, which is expected to change             |
 | Failure            | A bug to fix                        | Unexpected results teach; invalid runs need fixing   |
 
@@ -49,19 +49,19 @@ Scientific records live under `.science/`; approved reusable work and the root s
   library/              what you read: papers, software docs; one page per question, the raw search results
   data/                 user inputs and approved shared datasets (or root data/)
   <study>/              one folder per study
-    STUDY.md            the starting direction and first probe, frozen; promotions and the outcome are added at the end
-    NOTEBOOK.md         the map: threads of the question, each probe's asked / expected / found / means, a log of every operation
-    dashboard.html      the study's dashboard
+    STUDY.md            frozen starting direction; includes the first probe if already agreed
+    NOTEBOOK.md         current direction, links to reading and artifacts, probe map and log
+    dashboard.html      the study's dashboard, when needed
     _promotion_<title>_<date>/ README, digest manifest; physical numbered folders under:
       promoted/ retained/ discarded/ active/   plus relative links to current asset homes
-    probes/             current new-question batch; empty immediately after rollover
+    probes/             current batch once probes start; empty immediately after rollover
 ```
 
 `/promote` separates technical reuse from physical batch rollover. After exact-tree approval, numbered folders move directly into a cycle's `promoted/`, `retained/`, `discarded/` or `active/`, alongside relative links where appropriate. Each payload has one physical home. No extra record layer, copies or old-path aliases refill `probes/`; that empty batch accepts new globally numbered questions and later rolls into another cycle. Unfinished probes continue under the same ID at their cycle `active/` location. `NOTEBOOK.md` hrefs locate current records across cycles; physical disposition and partial technical promotion change neither scientific verdict nor unfinished status. Existing-cycle moves require explicit approval and checkpoint tags preserve history. Keep code in actual useful homes without compulsory porting/refactoring.
 
 Shared data can include approved general source/prepared/reference datasets with provenance and checksums, not just user inputs. Ordinary fetched data stays probe-local until approved promotion; workflow databases and run outputs stay with their workflow.
 
-Alternative approaches to the same question stay in notebook **Ideas**, visibly unexecuted. Once chosen, each becomes an ordinary next globally numbered probe. **Builds on** links express its dependencies; the next promotion cycle organizes its findings. No separate approach folders or lifecycle are needed. A different question still belongs in another study after off-axis triage.
+Unexecuted probe ideas for the same question stay in notebook **Ideas**. Each becomes a numbered probe only when chosen to run. **Builds on** links express its dependencies; the next promotion cycle organizes its findings. No separate approach folders or lifecycle are needed. A different question still belongs in another study after off-axis triage.
 
 Run `/scientific-map` at any stage, even before the first promotion. It builds one project-root `scientific-map.html` with a tab for each in-scope study. Each tab shows the question, probes, findings, ideas and promotion cycles with typed links and source details. `/promote` refreshes the shared map and selects the study it just promoted. Build with your existing tools; open the HTML offline in a browser. Study dashboards still hold the charts.
 
@@ -74,7 +74,7 @@ Studies share the current checkout by default. Checkpoints use exact approved pa
 You type `/maintain-science`, `/experiment`, `/curate-probe-tree`, `/promote` and `/scientific-map`. The agent loads `lab-notebook` and `desk-research` on its own when the task fits.
 
 - [maintain-science](./skills/science/maintain-science/SKILL.md): set up or refresh a repo, migrate older formats with approval, or review a study. Ask it to “curate the workflow” to repair live records and account for outstanding `.science/` changes without moving files.
-- [experiment](./skills/science/experiment/SKILL.md): open or resume a study. Run, organize, verify and checkpoint probe work; compare results or record your decision when you're ready.
+- [experiment](./skills/science/experiment/SKILL.md): frame, open or resume a study. Discuss the premises, review the literature, develop an artifact, or run and record a probe when agreed.
 - [curate-probe-tree](./skills/science/curate-probe-tree/SKILL.md): say which probe directory to arrange and what you want to find, compare or use. It organizes files for that purpose, repairs live references and keeps a recovery record.
 - [promote](./skills/science/promote/SKILL.md): organize, technically promote and preserve work in repeated approved-tree cycles, with current-consumer checks and a scientific map.
 - [scientific-map](./skills/science/scientific-map/SKILL.md): build or refresh one offline HTML map of the project, with an experiment tab for each study. Run it on demand or through promotion.

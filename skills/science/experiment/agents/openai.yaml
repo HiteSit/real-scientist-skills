@@ -1,5 +1,5 @@
 interface:
   display_name: "Experiment"
-  short_description: "Run probes, record evidence and compare findings"
+  short_description: "Frame a study and run probes when agreed"
 policy:
   allow_implicit_invocation: false
