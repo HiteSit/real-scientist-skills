@@ -51,6 +51,7 @@ Scientific records live under `.science/`; approved reusable work and the root s
   <study>/              one folder per study
     STUDY.md            frozen starting direction; includes the first probe if already agreed
     NOTEBOOK.md         current direction, links to reading and artifacts, probe map and log
+    WORK.kanban.md      local peer handoffs, probe claims and live progress (created on first use)
     dashboard.html      the study's dashboard, when needed
     _promotion_<title>_<date>/ README, digest manifest; physical numbered folders under:
       promoted/ retained/ discarded/ active/   plus relative links to current asset homes

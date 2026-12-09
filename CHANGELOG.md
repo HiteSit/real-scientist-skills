@@ -2,6 +2,10 @@
 
 Releases are tagged from `v0.1.0` on, made with `gh skill publish`. Matt Pocock's releases are in [his CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md) and arrive here through the weekly upstream sync.
 
+## 2026-12-09
+- Independent sessions can hand off, claim and run sibling probes with live progress on a study-local `WORK.kanban.md`; scientific records and checkpoint policy stay unchanged.
+- Initialize an existing study’s workboard from its probe history; repeated initialization adds missing cards without replacing live work.
+
 ## 2026-12-02
 
 - `/experiment` can frame or open a study without a first probe. Literature reviews and versioned artifacts can be the whole study; an agreed first probe can still start immediately.

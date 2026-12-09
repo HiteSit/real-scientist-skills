@@ -10,6 +10,8 @@ A **study** is one investigation around one question. Once opened, it lives in `
 
 All studies share the current branch and checkout by default, each session writing only its own approved paths. The **library** (`.science/library/`, see `desk-research`) holds what is read. The **data folder** (`data/` or `.science/data/`, as `SETUP.md` records) holds user inputs and explicitly approved shared source/prepared/reference datasets. Other fetched or produced probe data stays in its probe until approved promotion.
 
+For approved handoffs and every probe run or resume in a shared checkout, use the [study workboard](WORKBOARD.md): claims, stable IDs, live peer updates, shared-file locks and ownership at checkpoint.
+
 The repo's stack (environment and its run command, compute, data, heavy-output threshold, home branch, promotion mode) is in `.science/SETUP.md`. Read it before writing any command or script.
 
 ## Presentation voices

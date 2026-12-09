@@ -78,7 +78,7 @@ An overview you want to keep goes in the shared library. “Make v3 of this figu
 
 The session then stays with that study. If an ask belongs to another study, the agent suggests its home and gives you the command for a new session (`/experiment <other-study>`).
 
-For substantial agreed work, the lead assigns one high-effort worker where supported. Its brief identifies the question, records, owned paths and checks. The worker takes that scope through execution, reporting, verification and authorized local checkpoints. Only the lead asks you for a decision. If workers cannot commit, the lead takes the verified handoff; if no worker is available, the lead works inline.
+Independent sessions can grill different questions from the same probe. An approved handoff publishes one ready card on the study's [workboard](lab-notebook/WORKBOARD.md). Say “continue this probe” to claim or resume it. Each owner updates its card while working; peers read the board at checkpoints. The notebook keeps the evidence. A session can delegate its own probe without becoming a dispatcher for other sessions.
 
 ### Probes
 
@@ -174,6 +174,8 @@ Alternatives to the **same question** stay in notebook **Ideas**, visibly unexec
 
 Tell `/maintain-science` what you want, without selecting a mode or running a fixed sequence:
 
+- **“Initialize the workboard for this study.”** Seed it from recorded probe IDs and current record links. Open historical work starts in Deferred with ownership unverified; finished or dropped work keeps its original state on a historical Done card. Repeating the request fills gaps without replacing live cards. The first handoff or run that creates a board seeds it the same way.
+
 - **“Where did the study change direction?”** It reviews the starting question, notebook, probe evidence, history and available conversation as they stand. It identifies where the accounts disagree and whether the study is on track, drifting or lost, with evidence and limits. You can keep a documented change of direction, spin off a different question or return to the original. A review alone does not authorize repairs.
 - **“Curate the workflow.”** That's enough for a repo-wide pass. It follows each probe from question to evidence and decisions, including probes in earlier cycles. Name studies or probes to narrow the pass. It repairs live records when the evidence is clear, accounts for existing commits and outstanding `.science/` changes, and checkpoints complete, verified work only when authorized. It identifies drafts, conflicts and unclear ownership rather than sweeping them into a commit. One dated decision can resolve a question for several probes. Files stay where they are; use `/curate-probe-tree` to arrange a particular directory for a purpose you specify.
 - **“Bring these old records to the current format.”** It shows the affected paths, proposed format changes and sources. Missing history reconstructed from original READMEs or commits is marked `[reconstructed]` for you to confirm or correct. It applies the approved plan without moving records, rewriting evidence or changing scientific decisions. You do not have to request a review.
@@ -197,6 +199,7 @@ The record tree below lives under `.science/`; approved reusable homes and the s
   <study>/                    one folder per study
     STUDY.md                  frozen starting direction, background, first probe if agreed, and ideas; later Promoted and Outcome entries
     NOTEBOOK.md               question, branch, current direction, map (threads and probe blocks), log, ideas, lessons, library links, dead ends, drift log
+    WORK.kanban.md         local, ignored live handoffs, probe owners and current progress; created on first use
     dashboard.html            one dashboard, built for recorded probe results or on request
     _promotion_<title>_<date>/ README, manifest.json and physical numbered probe homes:
       promoted/ retained/ discarded/ active/   plus relative links to current asset homes
@@ -211,7 +214,7 @@ Numbered records keep their IDs/names and captured history through approved phys
 
 ## Git: one branch, many studies
 
-Every study lives on the same branch, in the same checkout. Running several studies at once means opening several sessions, one per study, side by side. Three rules keep them from getting in each other's way:
+Studies share a branch and checkout. Each session focuses on one study; several sessions can run independent probes in that same study. Three rules keep their history separate:
 
 - **Stay on the branch.** No session switches branch, because that would move every other session's files too.
 - **Commit only approved paths.** Study records and explicitly approved reusable/data/map files belong in the scoped checkpoint; heavy outputs and unrelated work do not.
