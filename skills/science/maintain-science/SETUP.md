@@ -9,6 +9,7 @@ Look at the repo before asking anything, so each question can lead with a recomm
 - `.science/SETUP.md`: does a previous run's output exist? If so, this run updates it.
 - Environment files (`environment.yml`, `pixi.toml`, `requirements.txt`, `pyproject.toml`, `Dockerfile`, `renv.lock`, and the like), job scripts for a scheduler, notebooks, existing data and output folders.
 - `GLOSSARY.md`: domain vocabulary already agreed.
+- Existing engineering tracker setup (`## Agent skills` / `### Issue tracker` in `AGENTS.md` or `CLAUDE.md`, `docs/agents/issue-tracker.md`, or `.scratch/`): if present, include the coexistence scope boundary below so science probe tickets never spill into `.scratch/`.
 
 ## Agree the missing details
 
@@ -58,6 +59,8 @@ Gitignore files above <N> MB.
 <authorization and hook constraints; independent steps or agreed coupled cycle>
 ## Scientific map
 <shared HTML path; existing runtime, build command and approved source home, or pending; study exclusions, if any>
+## Tracker boundary
+<include when the repo also configures an engineering issue tracker: keep `.scratch/` or the engineering tracker for main-codebase work; inside `.science/<study>/`, plans live in `probes/NN-<slug>/README.md` and vertical-slice probe tickets live as `NN.TT` cards on `WORK.kanban.md`>
 ```
 
 On first setup, create the missing `.science/library/index.md` (`# Library`), `.science/library/log.md` (`# Library log` and a dated `setup | library started` entry), and the chosen data folder's `index.md` (`# Data`, one line per dataset). On refresh, preserve existing indexes, entries, pages, logs, datasets and studies. If an index is missing but material exists, inventory it and propose restoring the index from that material, not an empty replacement. Do not duplicate a setup log entry.
@@ -70,7 +73,8 @@ The `## Science skills` block goes into `AGENTS.md`, created if it does not exis
 - The checkout is shared: stay on the current branch and checkpoint only owned paths or hunks under `lab-notebook` **Commits and tags**. Keep history as it is: no stash, reset, amend or rebase.
 - Commit messages start with the study (`<study>: …`); probes and fixes use `<study>/NN-r<R>`, cycle checkpoints `<study>/promotions/<title>-<date>`, with no tag overwrites. Check branch/worktree/tag inventory and publishing hooks; staging, commits and remote actions require authorization.
 - Literature lives once in `.science/library/`. Shared data holds user inputs and approved general source/prepared/reference datasets with provenance and checksums. Fetched probe data stays local until approved promotion; workflow databases/run outputs stay with their workflow.
-- Independent sessions can run sibling probes in one study. Use the [study workboard](../lab-notebook/WORKBOARD.md) for handoffs, claims and live progress; explain the convention without creating a board during setup.
+- Independent sessions can run sibling probes in one study. Use the [study workboard](../lab-notebook/WORKBOARD.md) (`WORK.kanban.md`, local and Git-excluded) for handoffs, claims, live progress, and `NN.TT` vertical-slice probe tickets; distill settled ticket decisions into tracked `probes/NN-<slug>/README.md` before closing a probe; explain the convention without creating a board during setup.
+- When the repository also configures an engineering issue tracker (for example `## Agent skills` / `docs/agents/issue-tracker.md` / `.scratch/`), include an explicit scope boundary in `## Science skills`: that engineering tracker applies strictly to main-codebase engineering work, whereas inside `.science/<study>/`, probe plans and specs live in `probes/NN-<slug>/README.md` and probe tickets live as `NN.TT` cards on `.science/<study>/WORK.kanban.md` (never in `.scratch/`).
 - Probe IDs/names persist across physical cycle moves; numbering continues across notebook/history, all cycles and current batch. `NOTEBOOK.md` hrefs locate current records, including unfinished probes in cycle `active/`. Follow `lab-notebook` **Ideas** for alternatives and their selection as ordinary probes; **Builds on** records dependencies.
 - Promotion physically rolls numbered folders directly into cycle promoted/retained/discarded/active homes with optional relative asset links, preserving history and leaving `probes/` empty for new questions. No copies or compatibility aliases; technical promotion is a separate decision. Refresh the project map during promotion or on request with `scientific-map`.
 - To review drift, curate workflow records, update record formats or refresh this configuration, ask the user to run `/maintain-science` with that purpose.

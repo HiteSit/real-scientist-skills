@@ -2,6 +2,8 @@
 
 A **live page** is one HTML file that computes its numbers, figures and tables in the reader's browser when it opens, from data and Python code carried inside the file. It runs standalone: opened straight from disk, with internet access for the runtimes, no server. The study dashboard is a live page, and so is any probe page that needs interaction (a 3D structure, a table to filter).
 
+Only when HTTP serving is strictly required (for example, WASM bundles, vendored local runtimes, or a local data API), ship an executable `serve.sh` beside the page: hard-code a situation-appropriate `PORT` bound to `127.0.0.1`, kill any existing listener on `PORT` (`lsof -tiTCP:"$PORT" -sTCP:LISTEN`) before starting so rerunning replaces it cleanly, print the URL, and launch the server in the foreground with `exec` so `Ctrl-C` stops it immediately. Never add `serve.sh` when standalone `file://` works.
+
 The layout is free: choose sections, order and look for what the result needs. The patterns below are not free.
 
 If the harness offers a dedicated live-page skill for the domain (for chemistry, `chem-live-html`), call it for the page; these patterns still hold.

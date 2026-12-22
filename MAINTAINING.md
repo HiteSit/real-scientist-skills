@@ -13,7 +13,7 @@ A customization changes one of Matt's skills without touching his files, so the 
 
 Current customizations:
 
-- **[grilling](./customizations/grilling/customization.md)**: asks each round through the harness's question tool when it has one, with the recommended answer preselected where possible and an optional Additional notes entry closing every block.
+- **[grilling](./customizations/grilling/customization.md)**: standard rounds put the full decision context and recommendations inside the harness question tool. The opt-in `"grill me with consequences"` mode stays in chat, one question at a time, with downstream effects and trade-offs for every option.
 - **[grill-me](./customizations/grill-me/customization.md)**: loads `grilling` in harnesses without a Skill tool.
 - **[chief-of-staff](./customizations/chief-of-staff/customization.md)**, from Matt's `in-progress/`: agent routing for the OMP harness, and `.wiki/` as the default wiki location.
 

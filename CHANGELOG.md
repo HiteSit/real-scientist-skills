@@ -2,9 +2,26 @@
 
 Releases are tagged from `v0.1.0` on, made with `gh skill publish`. Matt Pocock's releases are in [his CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md) and arrive here through the weekly upstream sync.
 
+## 2026-12-10
+
+- `lab-notebook` (`WORKBOARD.md`): multi-slice probes can break work into `NN.TT` vertical-slice ticket cards (`What to build`, `Blocked by`, acceptance criteria in `steps:`, probe-scoped `NN.*` frontier, collapsed when `Done`) directly on study-local `WORK.kanban.md`, distilling settled decisions into tracked `probes/NN-<slug>/README.md` before closing or pruning child cards.
+- `maintain-science` (`SETUP.md`): setup and refresh detect existing engineering issue trackers (such as `## Agent skills` / `docs/agents/issue-tracker.md` / `.scratch/`) and record an explicit scope boundary in `.science/SETUP.md` and `AGENTS.md` keeping `.scratch/` for engineering work and routing science probe tickets to `WORK.kanban.md`.
+
 ## 2026-12-09
+
 - Independent sessions can hand off, claim and run sibling probes with live progress on a study-local `WORK.kanban.md`; scientific records and checkpoint policy stay unchanged.
 - Initialize an existing study’s workboard from its probe history; repeated initialization adds missing cards without replacing live work.
+- Workboard `Todo` handoffs can be marked `ready` (standalone) or `composable` (grilled building blocks) and combined many-to-one into a single probe, folding absorbed source cards into `Done` while keeping partially used ones in `Todo`.
+
+- `grilling`: ordinary rounds now put context, options, and recommendations together in the question form. “Grill me with consequences” asks one question in chat and waits for a written answer.
+
+## 2026-12-07
+
+- `grilling` customization: keep question context and option explanations in the chat message outside the harness question tool (with short, scannable option labels inside the picker), and add an opt-in `"grill me with consequences"` mode that asks one question at a time and states concrete downstream consequences and trade-offs for every option.
+
+## 2026-12-05
+
+- `lab-notebook` (`LIVE-HTML.md`): keep standalone `file://` as the default, and specify a foreground `serve.sh` contract (fixed `127.0.0.1:$PORT`, kill-and-replace on rerun, `Ctrl-C` clean stop) strictly when HTTP serving is required.
 
 ## 2026-12-02
 

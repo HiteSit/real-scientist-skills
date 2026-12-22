@@ -64,7 +64,7 @@ Ask `/maintain-science` to set up the repo. It inspects what exists, proposes th
 - **Plots and the dashboard:** how they're built.
 - **Promotion:** repeated physical batch rollovers and separately agreed technical reuse, with scoped authorized checkpoints or an approved PR/worktree flow.
 
-All of this goes into `.science/SETUP.md`. The initial branch is recorded as the **home branch**; studies may later run elsewhere. Setup starts the library and data index and adds the science conventions to `AGENTS.md`. Ask for a refresh when the stack changes. Existing indexes, library history, project settings, home branch and unrelated instructions are preserved.
+All of this goes into `.science/SETUP.md`. The initial branch is recorded as the **home branch**; studies may later run elsewhere. Setup starts the library and data index and adds the science conventions to `AGENTS.md`. If the repo also configures an engineering issue tracker (such as `.scratch/`), setup records a scope boundary keeping `.scratch/` for main-codebase engineering work while routing `.science/` probe plans to `probes/NN-<slug>/README.md` and probe tickets to `WORK.kanban.md`. Ask for a refresh when the stack changes. Existing indexes, library history, project settings, home branch and unrelated instructions are preserved.
 
 ### Open or load a study
 
@@ -78,7 +78,7 @@ An overview you want to keep goes in the shared library. “Make v3 of this figu
 
 The session then stays with that study. If an ask belongs to another study, the agent suggests its home and gives you the command for a new session (`/experiment <other-study>`).
 
-Independent sessions can grill different questions from the same probe. An approved handoff publishes one ready card on the study's [workboard](lab-notebook/WORKBOARD.md). Say “continue this probe” to claim or resume it. Each owner updates its card while working; peers read the board at checkpoints. The notebook keeps the evidence. A session can delegate its own probe without becoming a dispatcher for other sessions.
+Independent sessions can grill different questions or design building blocks from the same probe. An approved handoff publishes one `Todo` card on the study's [workboard](lab-notebook/WORKBOARD.md), marked `ready` for standalone execution or `composable` to combine with sibling handoffs later. Multi-slice probes can also break work into `NN.TT` vertical-slice ticket cards on `WORK.kanban.md` (with `What to build`, `Blocked by` and acceptance criteria in `steps:`, scoped to the probe's `NN.*` frontier), distilling settled decisions into tracked `probes/NN-<slug>/README.md` before closing or pruning finished child cards. Say “continue this probe” to claim or resume work, or ask a fresh session to combine several handoffs into one probe. Each owner updates its card while working; peers read the board at checkpoints. The notebook keeps the evidence. A session can delegate its own probe without becoming a dispatcher for other sessions.
 
 ### Probes
 

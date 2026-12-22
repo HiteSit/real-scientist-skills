@@ -178,7 +178,7 @@ A **probe block** summarizes the README. Fill **asked** and **expected** before 
 
 **Branch** records where the study runs. Sessions check it on loading; when the user moves the study to another branch, update it in the study's next commit.
 
-**Ideas** is the study's plan: a short list of what could come next, never a schedule. Only what the user agrees to goes on it. Alternative approaches to the same question stay here as unexecuted ideas. When the user chooses one, it becomes an ordinary next globally numbered probe and leaves the list. Its **Builds on** links name the evidence or reusable steps it uses; a later promotion cycle organizes its findings. An idea needs no separate directory, identifier or lifecycle. A different question follows **Off-axis** below.
+**Ideas** is the study's plan: a short list of what could come next, never a schedule. Only what the user agrees to goes on it. Alternative approaches to the same question stay here as unexecuted ideas. When the user chooses one, it becomes an ordinary next globally numbered probe and leaves the list. Its **Builds on** links name the evidence or reusable steps it uses; a later promotion cycle organizes its findings. An idea needs no separate directory, identifier or lifecycle. Keep **Ideas** separate from local `WORK.kanban.md` handoffs (see [WORKBOARD.md](WORKBOARD.md)) unless the user explicitly asks to mirror one into the notebook. A different question follows **Off-axis** below.
 
 A drift log entry is written whenever a decision changes the current direction, even slightly. A probe that followed the current direction is not drift. No entry means the direction held.
 
