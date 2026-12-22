@@ -21,6 +21,7 @@ jobs:
 
       - name: Merge mattpocock/skills, re-delete removed paths, rebuild customizations
         run: |
+          set -o pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           scripts/sync-upstream.sh | tee -a "$GITHUB_STEP_SUMMARY"

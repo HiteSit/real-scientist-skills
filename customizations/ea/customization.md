@@ -1,4 +1,4 @@
-<!-- customization:anchor: ## Subagents -->
+<!-- customization:anchor: ## Delegate -->
 ## OMP agent routing (harness-aware dispatch)
 
 When running under OMP, dispatch every piece of work through the routed worker roster by **agent name only** — `task` with `agent: "<name>"`. Never guess a model or effort label: the name is the whole routing decision.
@@ -28,4 +28,4 @@ Resolution order for the wiki location:
 2. **Otherwise propose `.wiki/`.** When no wiki exists, ask the user once, before the first write, through the harness GUI question tool when available: "Use `.wiki/` at the repo root for the wiki?" with the recommended answer **yes** — on yes, create `.wiki/index.md` and write all pages there. On a different answer, use the location the user names.
 3. **Never invent silently.** If the user is unreachable and no wiki exists, stop and say the wiki location is unsettled rather than picking a path on your own.
 
-`.wiki/` follows the conventions in the Wiki section above (index.md, one topic per page, dated claims). Add `.wiki/` to the repo's ignore rules only if the user asks; by default the wiki is committed so it survives compaction and reaches other agents.
+`.wiki/` follows the conventions in the Remember section below (index.md, one topic per page, dated claims). Add `.wiki/` to the repo's ignore rules only if the user asks; by default the wiki is committed so it survives compaction and reaches other agents.
