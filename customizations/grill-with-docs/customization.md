@@ -1,0 +1,1 @@
+If there is no Skill tool, use the active harness's skill loader or registry to read both installed skills by name: `grilling` and `domain-modeling`. Follow both from the first round: `grilling` guides the interview and `domain-modeling` guides glossary updates and decision records. If either is unavailable, stop and name the missing skill before starting.

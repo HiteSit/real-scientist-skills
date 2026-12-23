@@ -1,0 +1,23 @@
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -9,5 +9,7 @@
+ ## Delegate
+
+-Hand each task's work to a background subagent started with a fresh context window. Your own context stays free for the user and for the wiki. Subagents do the work; the conversation stays with you: ask the user questions, run interviews and check in with them from this session.
++Follow the active harness's delegation rules and the user's instructions, including routing cues. If the user asks you to work alone, do the work here. If they name a worker, use only that worker; if unavailable or not permitted, stop and explain rather than substituting. In OMP, use the active preset's roster and briefing rules, without model or effort overrides. If delegation authority is unclear, ask first.
++
++When delegating, start a background subagent with a fresh context window. Keep the conversation here: ask the user questions, run interviews and check in with them from this session.
+
+ Brief the subagent with **context pointers**: wiki pages, research notes, commits, issues, files. Point at material rather than retyping it. Add the goal, what is already ruled out, and the scope.
+@@ -19,8 +21,8 @@
+ ### Procedures
+
+-Some procedures you delegate live in other skills, installed beside this one. To run one, read its `SKILL.md` at the path below, relative to this skill's directory, and follow it.
++Resolve each procedure by name through the active harness's skill registry or installed skill directories. These are user-invoked skills: ask the user to run the named command when needed. If a skill is missing or inaccessible, stop that step, name the skill and ask for it to be installed or made available. Never infer its location from this skill's directory.
+
+-- **Retro** (`../retro/SKILL.md`): run a retro on about one in five of your subagents' sessions, including those an `implement-spec` run dispatches. Pick first the ones where something went wrong. In place of retro's last step, decide yourself which candidates are worth pursuing, then pursue them.
+-- **Large chunks of work**: write a spec with `../to-spec/SKILL.md`, break it into tickets with `../to-tickets/SKILL.md`, publish both to the issue tracker, then implement them with `../implement-spec/SKILL.md`.
++- **Retro**: suggest `/retro` for about one in five subagent sessions, including those from `implement-spec`. Prioritize sessions where something went wrong. Recommend which improvements to pursue.
++- **Large chunks of work**: start with `/to-spec`, then `/to-tickets` to break the spec into tickets. Publish to the issue tracker only with authorization. Use `/implement-spec` for implementation.
+
+ ## Remember

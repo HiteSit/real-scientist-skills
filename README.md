@@ -72,10 +72,11 @@ Studies share the current checkout by default. Checkpoints use exact approved pa
 
 ## The skills
 
-You type `/maintain-science`, `/experiment`, `/curate-probe-tree`, `/promote` and `/scientific-map`. The agent loads `lab-notebook` and `desk-research` on its own when the task fits.
+You type `/maintain-science`, `/experiment`, `/grill-me-with-html`, `/curate-probe-tree`, `/promote` and `/scientific-map`. The agent loads `lab-notebook` and `desk-research` on its own when the task fits.
 
 - [maintain-science](./skills/science/maintain-science/SKILL.md): set up or refresh a repo, migrate older formats with approval, or review a study. Ask it to “curate the workflow” to repair live records and account for outstanding `.science/` changes without moving files.
 - [experiment](./skills/science/experiment/SKILL.md): frame, open or resume a study. Discuss the premises, review the literature, develop an artifact, or run and record a probe when agreed.
+- [grill-me-with-html](./skills/science/grill-me-with-html/SKILL.md): compare options and evidence in a browser. Each interview round gets a tab in one HTML file. Paste your answers back or return the JSON download.
 - [curate-probe-tree](./skills/science/curate-probe-tree/SKILL.md): say which probe directory to arrange and what you want to find, compare or use. It organizes files for that purpose, repairs live references and keeps a recovery record.
 - [promote](./skills/science/promote/SKILL.md): organize, technically promote and preserve work in repeated approved-tree cycles, with current-consumer checks and a scientific map.
 - [scientific-map](./skills/science/scientific-map/SKILL.md): build or refresh one offline HTML map of the project, with an experiment tab for each study. Run it on demand or through promotion.
@@ -84,37 +85,46 @@ You type `/maintain-science`, `/experiment`, `/curate-probe-tree`, `/promote` an
 
 The flow step by step, the principles behind it and the vocabulary: [skills/science/README.md](./skills/science/README.md).
 
-Matt's engineering and productivity skills are included as he wrote them, and the science skills call several of them (`grilling`, `domain-modeling`, `tdd`, `code-review`, `pr`). For what each one does, see [his README](https://github.com/mattpocock/skills).
+`/experiment` uses `grilling` and `domain-modeling` to frame a question. `/promote` uses `grilling` to group probes and calls for `tdd` and `code-review` when reusable code changes. See [Matt's README](https://github.com/mattpocock/skills) for the full engineering workflow.
+
+## Customized versions of Matt's skills
+
+The science release includes `skills/science/` only. The clone also includes four customized versions of Matt's skills:
+
+- [grilling](./customized/grilling/SKILL.md) puts questions, trade-offs and recommendations in your agent's question form when available. Say “grill me with consequences” for one question at a time in chat.
+- [grill-me](./customized/grill-me/SKILL.md) starts the interview even when your agent has no tool named `Skill`.
+- [grill-with-docs](./customized/grill-with-docs/SKILL.md) loads both `grilling` for the interview and `domain-modeling` for the glossary and decision records, even without a `Skill` tool.
+- [ea](./customized/ea/SKILL.md), formerly `chief-of-staff`, is an optional beta. It follows your harness's delegation rules and your choice of worker, finds procedures by name and suggests `.wiki/` if you don't already have a wiki.
 
 ## Install
 
-Paste this prompt into your coding agent. It installs the science skills, and Matt's skills if missing. The scientific map needs no separate renderer installation:
+Paste this prompt into your coding agent. `/grill-me-with-html` needs `grilling`, [uv](https://docs.astral.sh/uv/), Python 3.10 or later and a browser. The scientific map needs no separate renderer:
 
 ```text
 Install the science skills from https://github.com/HiteSit/real-scientist-skills.
 
 1. Clone the repo, or pull it if I already have a clone.
 2. Find the folder you load skills from.
-3. Check that folder for Matt Pocock's skills, such as grilling, tdd and domain-modeling.
-   - If they're there, keep them and install only the skills in skills/science/.
-   - If they're missing, install the skills in skills/science/ plus every skill in skills/engineering/ and skills/productivity/. When a skill has a folder in customized/, use that folder instead.
-4. Install each skill as a symlink into the clone, so a git pull updates it. If a skill with the same name is already in the folder, ask me before replacing it.
+3. Install the skills in skills/science/. Check skills/engineering/ and skills/productivity/ by name and install missing skills. Use customized/grilling, customized/grill-me and customized/grill-with-docs instead of the originals. Install customized/ea only if I ask for it.
+4. Symlink each new skill to its folder in the clone. Keep existing installations unless I approve replacing them. Offer to switch any originals to their customized versions. If a customized folder is missing, stop and tell me rather than installing the original.
 5. Keep scientific-map build and viewing dependency-free: native browser code and my project's existing standard-library runtime. Do not install or vendor an external renderer unless I explicitly choose that exception.
 6. Tell me what you installed and skipped. Then remind me to run /maintain-science to configure my repo, and /setup-matt-pocock-skills if you installed Matt's skills.
 ```
 
-To update, ask your agent to pull the clone.
+To update, pull the clone with `git pull --ff-only`. Existing symlinks pick up changes. Ask your agent to check for new, missing or renamed skills, including `/grill-me-with-html`. If `grill-with-docs` still points to the original, switch it to `customized/grill-with-docs`. If you used `chief-of-staff`, review the old link and use `ea` pointing to `customized/ea` instead.
+
+Want all the betas too? [The developer linker](./MAINTAINING.md#linking-a-development-clone) installs into both harness directories, including `ea`.
 
 ## Staying in step with Matt
 
-Every week this repo merges Matt's latest skills, and it keeps a few small edits to two of them. [MAINTAINING.md](./MAINTAINING.md) explains how.
+Each week this repo merges Matt's latest skills and rebuilds the [customized versions](#customized-versions-of-matts-skills). [MAINTAINING.md](./MAINTAINING.md) explains how.
 
 ## Credits and license
 
 The engineering and productivity skills, the repo's structure, and the ideas the science bucket grows from are the work of [Matt Pocock](https://www.aihero.dev). If you like these skills, read [his README](https://github.com/mattpocock/skills#why-these-skills-exist) and join [his newsletter](https://www.aihero.dev/s/skills-newsletter).
 
 - Everything under `skills/` except `skills/science/` is Matt's, from [mattpocock/skills](https://github.com/mattpocock/skills), merged in unchanged every week.
-- `customized/` holds edited copies of two of his skills, `grilling` and `chief-of-staff`, rebuilt from his originals plus the edits in `customizations/`.
+- `customized/` holds copies built from Matt's originals and the edits in `customizations/`.
 - `skills/science/` and the docs around it are new here.
 
 Matt's skills are MIT licensed, and so is this repo. His [LICENSE](./LICENSE) is kept as he wrote it.

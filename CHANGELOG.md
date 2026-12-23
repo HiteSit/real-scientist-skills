@@ -2,6 +2,12 @@
 
 Releases are tagged from `v0.1.0` on, made with `gh skill publish`. Matt Pocock's releases are in [his CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md) and arrive here through the weekly upstream sync.
 
+## v0.3.0 (2026-12-23)
+
+- The science release adds `/grill-me-with-html`. Compare options and evidence in one browser document, return answers by paste or JSON, and keep later corrections as dated amendments.
+- In the clone, `/grill-with-docs` now loads both `grilling` and `domain-modeling` without a `Skill` tool. `/ea` follows the active harness and user routing instructions and finds installed procedures by name instead of relative paths.
+- The developer linker uses the customized versions in both harnesses. It refuses missing builds, upgrades links to this clone's originals and reports conflicting installations without overwriting them.
+
 ## 2026-12-10
 
 - `lab-notebook` (`WORKBOARD.md`): multi-slice probes can break work into `NN.TT` vertical-slice ticket cards (`What to build`, `Blocked by`, acceptance criteria in `steps:`, probe-scoped `NN.*` frontier, collapsed when `Done`) directly on study-local `WORK.kanban.md`, distilling settled decisions into tracked `probes/NN-<slug>/README.md` before closing or pruning child cards.

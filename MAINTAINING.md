@@ -9,15 +9,23 @@ A customization changes one of Matt's skills without touching his files, so the 
 - `skills/` stays exactly as Matt ships it, plus `skills/science/`. Don't edit Matt's skills there.
 - `customizations/<skill>/customization.md` holds your edit. It's added to the end of that skill's `SKILL.md`. If its first line is `<!-- customization:anchor: <exact line> -->`, it goes right after that line instead.
 - `scripts/build.sh` rebuilds `customized/<skill>/`: the skill folder with your edit applied. `customized/` is committed, so a plain clone has it. Don't edit it by hand.
-- The build fails, instead of skipping, if Matt renames the skill or removes the anchor line.
+- To replace instructions that an addition would contradict, put a unified diff against `a/SKILL.md` and `b/SKILL.md` in `customizations/<skill>/SKILL.patch`. The build applies it with `git apply` before inserting the Markdown. Keep the diff small so unrelated upstream changes still flow through.
+- If Matt renames a skill, removes an anchor or changes a patched passage, the build fails and keeps the previous output. Review the upstream change and update the customization before rebuilding.
 
 Current customizations:
 
 - **[grilling](./customizations/grilling/customization.md)**: standard rounds put the full decision context and recommendations inside the harness question tool. The opt-in `"grill me with consequences"` mode stays in chat, one question at a time, with downstream effects and trade-offs for every option.
 - **[grill-me](./customizations/grill-me/customization.md)**: loads `grilling` in harnesses without a Skill tool.
-- **[ea](./customizations/ea/customization.md)**, from Matt's `in-progress/`: agent routing for the OMP harness, and `.wiki/` as the default wiki location.
+- **[grill-with-docs](./customizations/grill-with-docs/customization.md)**: loads both `grilling` and `domain-modeling` without a Skill tool.
+- **[ea](./customizations/ea/customization.md)**, from Matt's `in-progress/`: proposes `.wiki/` when there is no shared wiki. Its [procedure patch](./customizations/ea/SKILL.patch) follows the active harness and user routing instructions and resolves installed procedures by name.
 
-To add one, write `customizations/<skill>/customization.md`, run `scripts/build.sh`, and commit both.
+To add one, write `customizations/<skill>/customization.md`, run `scripts/build.sh`, and commit the customization and its generated folder together. Run `bash scripts/test-link-skills.sh` to check a build and install in a temporary home.
+
+## Linking a development clone
+
+For the full development set, run `scripts/link-skills.sh` from the clone on Linux. It links science, engineering, productivity and in-progress skills into both `~/.agents/skills` and `~/.claude/skills`. For a selective install without the betas, use the [README instructions](./README.md#install).
+
+The linker checks that declared customizations are built before it writes. It upgrades direct links to this clone's originals, leaves correct links alone and reports other collisions with a nonzero exit status. Inspect those paths yourself. A pull updates existing links but doesn't add new ones or remove retired names. Re-run the linker for additions and review renamed or broken links separately.
 
 ## Editing the science skills
 
@@ -34,7 +42,7 @@ Before committing, search both READMEs for every term the change renamed or remo
 Every Monday at 06:00 UTC, `.github/workflows/sync-upstream.yml` runs `scripts/sync-upstream.sh`. You can also start it from the Actions tab. The script:
 
 1. merges Matt's `main`;
-2. keeps this fork's own `README.md`, `CHANGELOG.md` and `MAINTAINING.md`;
+2. keeps this fork's own `README.md`, `CHANGELOG.md`, `MAINTAINING.md` and `scripts/link-skills.sh`;
 3. deletes again every path in `fork-removed.txt`: Matt's plugin packaging, release tooling and issue bots, which this fork doesn't use. His `check.yml` is listed there because it needs his `package.json`; the fork's `frontmatter.yml` runs the same `scripts/check-frontmatter.mjs` with only `yaml` installed;
 4. rebuilds `customized/`, commits the merge, and pushes it.
 

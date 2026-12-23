@@ -9,7 +9,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-rm -rf customized
+# Keep the last complete build available if an upstream change breaks an overlay.
+out=$(mktemp -d .customized.XXXXXXXX)
+trap 'rm -rf -- "$out"' EXIT
 shopt -s nullglob
 for c in customizations/*/customization.md; do
     skill=$(basename "$(dirname "$c")")
@@ -18,9 +20,12 @@ for c in customizations/*/customization.md; do
         echo "ERROR: $skill matches ${#src[@]} dirs under skills/*/ (renamed or removed upstream?)" >&2
         exit 1
     fi
-    dst=customized/$skill
-    mkdir -p customized
+    dst=$out/$skill
     cp -r "${src[0]}" "$dst"
+    patch=${c%/*}/SKILL.patch
+    if [[ -f $patch ]]; then
+        git apply --directory="$dst" "$patch"
+    fi
 
     if [[ $(head -n1 "$c") =~ ^'<!-- customization:anchor: '(.*)' -->'$ ]]; then
         anchor=${BASH_REMATCH[1]}
@@ -39,3 +44,6 @@ for c in customizations/*/customization.md; do
         echo "customized: $skill <- ${src[0]} (appended)"
     fi
 done
+
+rm -rf customized
+mv "$out" customized

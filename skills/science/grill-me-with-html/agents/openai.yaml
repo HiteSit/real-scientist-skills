@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grill Me With HTML"
+  short_description: "Visual grilling rounds in one HTML document"
+policy:
+  allow_implicit_invocation: false

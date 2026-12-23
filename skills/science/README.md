@@ -8,6 +8,7 @@ This is a draft and can change without warning. For the short version and the re
 
 - **[maintain-science](./maintain-science/SKILL.md)**: Set up or refresh a repo, migrate older record formats with approval, review a study, or curate the workflow across studies and probes without moving files.
 - **[experiment](./experiment/SKILL.md)**: Frame or load a study, run and organize agreed probes, checkpoint findings, and compare them when you're ready to decide. You start it.
+- **[grill-me-with-html](./grill-me-with-html/SKILL.md)**: Start a visual interview in one HTML document. Compare options with figures, tables or diagrams, then return your answers to the agent.
 - **[curate-probe-tree](./curate-probe-tree/SKILL.md)**: Name a probe directory and what you want to inspect or use next. It arranges the files around that purpose, checks live references and records moves for recovery.
 - **[promote](./promote/SKILL.md)**: Roll over probe batches, preserve evidence and technically promote supported work after tree approval, checking consumers and rebuilding one connected scientific map. You start it.
 - **[scientific-map](./scientific-map/SKILL.md)**: Build or refresh one offline project HTML map with a tab per study. You can run it at any stage; promotion also calls it.
@@ -79,6 +80,12 @@ An overview you want to keep goes in the shared library. “Make v3 of this figu
 The session then stays with that study. If an ask belongs to another study, the agent suggests its home and gives you the command for a new session (`/experiment <other-study>`).
 
 Independent sessions can grill different questions or design building blocks from the same probe. An approved handoff publishes one `Todo` card on the study's [workboard](lab-notebook/WORKBOARD.md), marked `ready` for standalone execution or `composable` to combine with sibling handoffs later. Multi-slice probes can also break work into `NN.TT` vertical-slice ticket cards on `WORK.kanban.md` (with `What to build`, `Blocked by` and acceptance criteria in `steps:`, scoped to the probe's `NN.*` frontier), distilling settled decisions into tracked `probes/NN-<slug>/README.md` before closing or pruning finished child cards. Say “continue this probe” to claim or resume work, or ask a fresh session to combine several handoffs into one probe. Each owner updates its card while working; peers read the board at checkpoints. The notebook keeps the evidence. A session can delegate its own probe without becoming a dispatcher for other sessions.
+
+### Compare options in a browser
+
+Run `/grill-me-with-html` explicitly when seeing the evidence would help you decide. It uses the installed `grilling` skill for the interview, `uv` with Python 3.10 or later to build the document, and a browser to answer. You don't need a study or a probe. Use a standalone HTML file or keep it in `.scratch/<effort>/grilling/` alongside tracked work.
+
+Each round opens in a new tab in the same document. Paste the **Copy** output back into the conversation or return the **JSON** download. The agent records your answers and locks that round. Later corrections appear as dated amendments.
 
 ### Probes
 

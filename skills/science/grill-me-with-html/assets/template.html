@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<script>
+(function () {   // before first paint: a valid ?theme= / ?size= wins, then the stored choice, then the default
+  var query = new URLSearchParams(location.search), root = document.documentElement;
+  function setting(name, allowed, fallback) {
+    var v = query.get(name);
+    if (allowed.indexOf(v) < 0) { try { v = localStorage.getItem("grill:" + name); } catch (_) {} }
+    root.dataset[name] = allowed.indexOf(v) < 0 ? fallback : v;
+  }
+  setting("theme", ["light", "dark"], matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  setting("size", ["xs", "s", "m", "l", "xl"], "m");
+})();
+</script>
+<style>
+/* Every length below is a multiple of --u, one design pixel. The size presets change --k and nothing else. */
+:root{
+  color-scheme:light;
+  --canvas:#f2f4f3; --surface:#fff; --hover:#e9eceb; --tint:#f5f7f6;
+  --ink:#141817; --ink-2:#454c4b; --ink-3:#616967;
+  --line:#dce0de; --line-2:#aeb5b3;
+  --accent:#2540c2; --soft:#e9ecfa; --on-accent:#fff;
+  --ok:#256b42; --ok-soft:#e7f2eb; --ok-line:#b5d3c0;
+  --risk:#a5322a; --risk-soft:#faecea; --risk-line:#e2bcb8;
+  --hl:#75540f; --hl-soft:#f6f0e0; --hl-line:#dccda3;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:0 calc(14*var(--u)) calc(36*var(--u)) calc(-16*var(--u)) rgba(20,24,23,.3);
+
+  --k:1; --u:calc(var(--k)*.0625rem);
+  /* the five text roles: page heading, question, option and block heading, reading text, small print */
+  --t-h1:calc(26*var(--u));   --lh-h1:calc(32*var(--u));
+  --t-h2:calc(19*var(--u));   --lh-h2:calc(25*var(--u));
+  --t-h3:calc(15.5*var(--u)); --lh-h3:calc(22*var(--u));
+  --t-body:calc(14*var(--u)); --lh-body:calc(21*var(--u));
+  --t-meta:calc(12*var(--u)); --lh-meta:calc(17*var(--u));
+  --sp-1:calc(4*var(--u));  --sp-2:calc(8*var(--u));  --sp-3:calc(12*var(--u));
+  --sp-4:calc(18*var(--u)); --sp-5:calc(28*var(--u)); --sp-6:calc(44*var(--u));
+  --bar-h:calc(52*var(--u)); --dock-h:calc(64*var(--u));
+  --rail-w:min(calc(432*var(--u)),44vw); --brief-w:calc(720*var(--u)); --stage-w:calc(860*var(--u)); --record-w:calc(880*var(--u));
+  --gut:calc(28*var(--u));     /* page gutter: top bar, rail, dock */
+  --field:calc(48*var(--u));   /* stage padding */
+  --ctl:calc(36*var(--u)); --ctl-s:calc(28*var(--u));
+  --key:calc(22*var(--u)); --ico:calc(12*var(--u)); --dot:calc(6*var(--u));
+  --col:calc(var(--key) + var(--sp-3));   /* where text starts, after a question id or a keycap */
+  --r:calc(5*var(--u));
+}
+[data-size="xs"]{--k:.84}
+[data-size="s"]{--k:.92}
+[data-size="l"]{--k:1.1}
+[data-size="xl"]{--k:1.22}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --canvas:#16191a; --surface:#1e2222; --hover:#2a2f2f; --tint:#242828;
+  --ink:#eceeed; --ink-2:#bbc1bf; --ink-3:#99a09e;
+  --line:#313737; --line-2:#586060;
+  --accent:#a6b4ff; --soft:#29304c; --on-accent:#14171b;
+  --ok:#7dc799; --ok-soft:#1b3125; --ok-line:#335a43;
+  --risk:#f2978d; --risk-soft:#3a2422; --risk-line:#6a3b37;
+  --hl:#e0b969; --hl-soft:#342c19; --hl-line:#5e4d26;
+  --shadow:0 calc(14*var(--u)) calc(36*var(--u)) calc(-12*var(--u)) rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+::selection{background:var(--accent);color:var(--on-accent)}
+input,textarea{caret-color:var(--accent)}
+body{margin:0;background:var(--surface);color:var(--ink);font:400 var(--t-body)/var(--lh-body) var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:var(--t-h1);line-height:var(--lh-h1);letter-spacing:-.018em}
+h2{font-size:var(--t-h2);line-height:var(--lh-h2);letter-spacing:-.012em}
+h3,h4{font-size:var(--t-h3);line-height:var(--lh-h3)}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:var(--sp-1) var(--sp-2);border-radius:var(--r);color:var(--ink-2);cursor:pointer;transition:background-color .14s,color .14s,border-color .14s}
+button:hover{background:var(--hover);color:var(--ink)}
+button:active{background:var(--line)}
+button:disabled{opacity:.35;pointer-events:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-underline-offset:.18em}
+code,pre{font-family:var(--mono)}
+code{font-size:var(--t-meta);background:var(--tint);border:1px solid var(--line);border-radius:calc(3*var(--u));padding:0 var(--sp-1)}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.ico{width:var(--ico);height:var(--ico);flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Top bar */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-3);height:var(--bar-h);padding:0 var(--gut);background:var(--surface);border-bottom:1px solid var(--line);z-index:10}
+.doc-title{min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rounds,.tools,.sizes,.nav-mid,.qnav{display:flex;align-items:center}
+.nav-mid{gap:var(--sp-2)}
+.nav-sep{width:1px;height:calc(14*var(--u));background:var(--line-2);margin:0 var(--sp-1);flex:none}
+.qnav{gap:var(--sp-1)}
+.q-cur{font-size:var(--t-meta);line-height:var(--lh-meta);font-weight:600;color:var(--ink);white-space:nowrap;padding-left:var(--sp-1)}
+.q-tally{font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3);white-space:nowrap;padding-right:var(--sp-1)}
+.q-tally.all{color:var(--ok);font-weight:600}
+.q-track{display:flex;align-items:center;gap:calc(4*var(--u));width:clamp(calc(52*var(--u)),calc(20*var(--u) * var(--qn,4)),calc(124*var(--u)));margin:0 var(--sp-1)}
+.q-seg{flex:1 1 0;min-width:0;height:var(--ctl-s);padding:0;display:flex;align-items:center;border-radius:0;background:none!important;transition:flex .2s cubic-bezier(.2,.8,.2,1)}
+.q-seg span{display:block;width:100%;height:calc(5*var(--u));border-radius:999px;border:1.5px solid var(--line-2);background:transparent;transition:background-color .16s,border-color .16s,height .16s,opacity .16s}
+.q-seg:hover span{border-color:var(--ink-2)}
+.q-seg.done span{background:var(--ok);border-color:var(--ok)}
+.q-seg.skip span{background:var(--line-2);border-color:var(--line-2);opacity:.6}
+.q-seg.bad span{background:var(--risk);border-color:var(--risk)}
+.q-seg.cur{flex:1.9 1 0}
+.q-seg.cur span{height:calc(7*var(--u));border-color:var(--accent);background:var(--soft)}
+.q-seg.cur.done span{background:var(--accent);border-color:var(--accent)}
+.q-seg.cur.bad span{background:var(--risk);border-color:var(--risk)}
+.tools{justify-content:flex-end;gap:var(--sp-2);margin-right:calc(-1*var(--sp-2))}
+#round-btn{display:inline-flex;align-items:center;gap:var(--sp-1);height:var(--ctl-s);color:var(--ink);font-weight:600;white-space:nowrap}
+#round-btn span{color:var(--ink-3);font-weight:400}
+#tree-btn{height:var(--ctl-s)}
+.icon{display:grid;place-items:center;width:var(--ctl-s);height:var(--ctl-s);padding:0}
+.icon .disc{width:calc(15*var(--u));height:calc(15*var(--u))}
+.sizes button{width:var(--ctl-s);height:var(--ctl-s);padding:0;font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3)}
+.sizes button[aria-pressed="true"]{background:var(--hover);color:var(--ink);font-weight:700}
+
+/* Popovers and tooltip */
+.pop{position:fixed;inset:auto;top:calc(var(--bar-h) + var(--sp-1));z-index:20;margin:0;padding:var(--sp-2);border:1px solid var(--line-2);border-radius:calc(8*var(--u));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.pop:not([popover]){display:none}
+.pop.is-open{display:block}
+#round-menu{left:50%;transform:translateX(-50%);width:calc(280*var(--u));max-width:calc(100vw - 2*var(--gut));max-height:min(70dvh,calc(520*var(--u)));overflow:auto}
+#round-menu button{display:grid;grid-template-columns:calc(26*var(--u)) minmax(0,1fr) auto;gap:var(--sp-2);width:100%;padding:var(--sp-2);text-align:left;align-items:center}
+#round-menu button span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#round-menu button[aria-current]{background:var(--hover);color:var(--ink);font-weight:600}
+#round-menu i{display:grid;place-items:center;width:var(--ico);color:var(--ink-3)}
+#round-menu .now i::before{content:"";width:var(--dot);height:var(--dot);border-radius:50%;background:var(--accent)}
+#tree-pop{right:var(--gut);max-width:calc(100vw - 2*var(--gut));max-height:min(68dvh,calc(480*var(--u)));padding:var(--sp-4);overflow:auto}
+.dag{position:relative}
+.dag svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.dag path{fill:none;stroke:var(--line-2);stroke-width:1.3}
+.dag path.on{stroke:var(--accent);stroke-width:2}
+.dag path.cut{stroke-dasharray:3 4;opacity:.55}
+.dag button{position:absolute;height:calc(32*var(--u));padding:0 var(--sp-2);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:var(--t-meta);line-height:var(--lh-meta);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dag button:hover{border-color:var(--ink)}
+.dag button.lock{background:var(--tint);border-color:var(--line);color:var(--ink-2)}
+.dag button.done{border-color:var(--accent);background:var(--soft)}
+#tip{position:fixed;z-index:40;left:0;top:0;max-width:calc(260*var(--u));padding:var(--sp-2) var(--sp-3);border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:var(--t-meta);line-height:var(--lh-meta);pointer-events:none}
+#tip b{display:block}
+
+/* Page: the evidence stage beside a rail of questions, or a single centred brief */
+body{display:grid;min-height:100dvh}
+main,.asks,.stage{min-width:0}
+body[data-view="brief"]{grid-template:auto 1fr auto / minmax(0,1fr)}
+body[data-view="brief"] .top{position:sticky;top:0}
+body[data-view="brief"] .stage,body[data-view="brief"] .stage-foot{display:none}
+body[data-view="brief"] .asks{max-width:calc(var(--brief-w) + 2*var(--gut));margin:0 auto;padding:var(--sp-6) var(--gut)}
+body[data-view="split"]{height:100dvh;overflow:hidden;grid-template:var(--bar-h) minmax(0,1fr) var(--dock-h) / minmax(0,1fr) var(--rail-w)}
+body[data-view="split"] :is(main,.studio){display:contents}
+body[data-view="split"] .top{grid-area:1/1/2/-1}
+body[data-view="split"] .stage{grid-area:2/1;display:grid;align-content:safe center;gap:var(--sp-6);overflow:auto;padding:var(--sp-5) var(--field)}
+body[data-view="split"] .stage-foot{grid-area:3/1;display:flex;align-items:center;padding:0 calc(max(var(--field),50% - var(--stage-w)/2) - var(--sp-2));border-top:1px solid var(--line)}
+body[data-view="split"]:has(#overview[hidden]) .stage{grid-row:2/4}
+body[data-view="split"]:has(#overview[hidden]) .stage-foot{display:none}
+body[data-view="split"] .asks{grid-area:2/2;overflow:auto;background:var(--canvas);box-shadow:inset 1px 0 0 var(--line);scrollbar-width:thin}
+body[data-view="split"] .bar{grid-area:3/2;border-left:1px solid var(--line)}
+.stage{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.stage:is(:hover,:focus-within){scrollbar-color:var(--line-2) transparent}
+#overview{font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3)}
+#overview:hover,#overview[aria-pressed="true"]{color:var(--ink)}
+#overview[aria-pressed="true"]{background:var(--hover);font-weight:600}
+.empty{max-width:calc(420*var(--u));margin:calc(2*var(--sp-6)) auto;padding:0 var(--gut);text-align:center;color:var(--ink-2)}
+.empty b{display:block;font-size:var(--t-h3);line-height:var(--lh-h3);color:var(--ink)}
+
+.asks-head{padding-bottom:var(--sp-5)}
+body[data-view="split"] .asks-head{padding:var(--sp-5) var(--gut) var(--sp-4)}
+.brief-intro{margin-top:var(--sp-2);color:var(--ink-2);max-width:68ch}
+.brief-intro > :first-child{margin-top:0}
+.brief-intro > :last-child{margin-bottom:0}
+.prior{margin-top:var(--sp-2);color:var(--ink-3);font-size:var(--t-meta);line-height:var(--lh-meta)}
+.prior summary{display:inline-flex;align-items:center;gap:var(--sp-2);padding:var(--sp-1) 0}
+.prior summary:hover,.prior[open] summary{color:var(--ink)}
+.prior dl{margin:var(--sp-2) 0 0;border-top:1px solid var(--line)}
+.prior dl div{display:grid;grid-template-columns:2fr 3fr;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px solid var(--line)}
+.prior dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+
+/* Evidence */
+.ev{min-width:0;width:100%;max-width:var(--stage-w);margin-inline:auto}
+.ev-tags{display:none;gap:var(--sp-1);margin-bottom:var(--sp-2)}
+.stage.all .ev-tags{display:flex}
+.ev-tag{border:1px solid var(--line-2);font-size:var(--t-meta);line-height:var(--lh-meta);font-weight:600;padding:0 var(--sp-2)}
+body[data-view="brief"] .ev{margin:var(--sp-4) auto var(--sp-5)}
+.ev-ref{display:block;margin:var(--sp-1) 0 var(--sp-2) calc(var(--col) - var(--sp-2));font-size:var(--t-meta);line-height:var(--lh-meta);text-align:left}
+body[data-view="split"] .ev-ref{display:none}
+.block{margin:0;min-width:0}
+.block-title{margin:0 0 var(--sp-3);font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600;color:var(--ink)}
+.block > svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--sans)}
+/* --ar is the chart's own ratio, --fit the height it may take: all of the stage alone, or what a matrix beside it leaves */
+.stage{--fit:calc(100dvh - 240*var(--u))}
+.stage.many{--fit:max(280*var(--u),100dvh - 480*var(--u))}   /* the floor grows with the chosen size, so chart labels stay readable */
+.stage .block > svg{width:min(100%,calc(var(--fit)*var(--ar,100)))}
+.block svg [data-ev]{cursor:pointer}
+.block svg [data-ev]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+/* unchosen series fade their marks only; their labels stay at full contrast */
+.block svg :is(path,line,polyline,polygon,rect,circle,ellipse){transition:opacity .15s}
+.block svg.has :is([data-ev],[data-series]):not(.on):is(path,line,polyline,polygon,rect,circle,ellipse),
+.block svg.has :is([data-ev],[data-series]):not(.on) :is(path,line,polyline,polygon,rect,circle,ellipse):not(defs *){opacity:.4}
+.block svg .on{color:var(--accent)}
+.block svg .on :is(polyline,line,path.ln),.block svg :is(polyline,line,path.ln).on{stroke:var(--accent)!important;stroke-width:2.75}
+.block svg .on circle{fill:var(--accent)!important;stroke:var(--accent)!important}
+.block svg .on text{fill:var(--accent)!important;font-weight:600}
+
+.matrix,table.data{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-body);line-height:var(--lh-body)}
+.matrix{table-layout:fixed}
+.matrix :is(th,td),table.data :is(th,td){padding:var(--sp-2) var(--sp-3);text-align:left;font-weight:400;border-top:1px solid var(--line);overflow-wrap:break-word;transition:background-color .14s}
+.matrix thead :is(th,td),table.data th{color:var(--ink);font-weight:600;border-top-color:transparent}
+.matrix thead :is(th,td){border-top-width:2px;vertical-align:bottom}
+.matrix tr > :first-child{width:24%;padding-left:0;color:var(--ink-2)}
+.matrix tr:last-child > *,table.data tr:last-child > *{border-bottom:1px solid var(--line)}
+.matrix thead button{padding:0;border-radius:calc(2*var(--u));color:inherit;font-weight:600;text-align:left;background:none}
+.matrix thead b{display:inline-grid;place-items:center;min-width:calc(18*var(--u));height:calc(18*var(--u));padding:0 var(--sp-1);margin-right:var(--sp-2);border:1px solid var(--line-2);border-radius:calc(9*var(--u));font-size:var(--t-meta);line-height:1}
+.matrix [data-ev]{cursor:pointer}
+.matrix .on{background:var(--soft)}
+.matrix thead .on{border-top-color:var(--accent);color:var(--accent)}
+.matrix thead .on b{border-color:var(--accent)}
+.dots{letter-spacing:.2em;font-size:var(--t-meta)}
+table.data{margin:var(--sp-4) 0}
+table.data .num{text-align:right}
+
+.callout{padding:var(--sp-1) 0 var(--sp-1) var(--sp-4);border-inline-start:1px solid var(--accent);color:var(--ink-2)}
+.callout > b{display:block;margin-bottom:var(--sp-1);font-size:var(--t-h3);line-height:var(--lh-h3);color:var(--ink)}
+.callout b{color:var(--ink)}
+.callout p{margin:var(--sp-1) 0 0}
+.callout-body > :first-child{margin-top:0}
+.ev > .callout{max-width:calc(560*var(--u));margin-inline:auto}
+.stage.many .ev > .callout{margin-inline:0}
+body[data-view="brief"] .ev > .callout{max-width:none}
+.callout:is(.warn,.hl){border-color:var(--hl)}
+.callout:is(.bad,.risk){border-color:var(--risk)}
+.callout:is(.good,.ok,.tip){border-color:var(--ok)}
+
+.diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(220*var(--u))),1fr));border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden}
+.diff-pane{min-width:0;background:var(--surface);box-shadow:-1px 0 0 var(--line)}
+.diff-pane header{padding:var(--sp-2) var(--sp-3);font-size:var(--t-meta);line-height:var(--lh-meta);font-weight:600;color:var(--ink-3);border-bottom:1px solid var(--line)}
+.diff-pane.after header{color:var(--ink)}
+.diff-pane pre{margin:0;padding:var(--sp-3) 0;font-size:var(--t-body);line-height:var(--lh-body);white-space:pre-wrap;overflow-wrap:anywhere}
+.diff-pane pre span{display:block;position:relative;min-height:var(--lh-body);padding:0 var(--sp-3) 0 calc(var(--sp-3) + var(--sp-4))}
+.diff-pane .chg{background:var(--risk-soft)}
+.diff-pane.after .chg{background:var(--ok-soft)}
+.diff-pane .chg::before{content:"\2212";position:absolute;left:var(--sp-3);color:var(--risk)}
+.diff-pane.after .chg::before{content:"+";color:var(--ok)}
+
+/* Page vocabulary for authored HTML (VISUALS.md) */
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(210*var(--u))),1fr));gap:var(--sp-5) var(--sp-4);margin:var(--sp-4) 0}
+.card{min-width:0;padding-top:var(--sp-3);border-top:2px solid var(--line-2)}
+.card.good{border-top-color:var(--ok)}
+.card.bad{border-top-color:var(--risk)}
+.card.hl{border-top-color:var(--ink)}
+.card-head{margin-bottom:var(--sp-1);font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600;color:var(--ink)}
+.badge{display:inline-block;margin-right:var(--sp-2);padding:0 calc(6*var(--u));border-radius:calc(3*var(--u));background:var(--hover);color:var(--ink-2);font-size:var(--t-meta);line-height:var(--lh-meta);font-weight:600;vertical-align:.1em}
+.badge.good{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--risk-soft);color:var(--risk)}
+.badge.hl{background:var(--ink);color:var(--surface)}
+.muted{color:var(--ink-3);font-weight:400}
+.small{font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-2)}
+.missing{color:var(--risk);font-weight:600}
+figure.fig{margin:var(--sp-4) 0}
+.ev > figure.fig{margin:0}
+:is(figure.fig,.tile,.step,.card) :is(img,svg){display:block;max-width:100%;height:auto}
+figure.fig img,figure.fig > svg{border-radius:calc(3*var(--u));cursor:zoom-in}
+figure.fig img{background:#fff}   /* rasters cannot follow the theme, so they keep their white plate */
+figcaption:not(.block-title){margin-top:var(--sp-2);font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3)}
+.gallery{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin:var(--sp-4) 0}
+.tile{width:calc(180*var(--u));max-width:100%;padding:var(--sp-2);text-align:center;border:1px solid var(--line);border-radius:var(--r)}
+.tile :is(img,svg){margin:0 auto var(--sp-1)}
+.tile.good{border-color:var(--ok)} .tile.bad{border-color:var(--risk)} .tile.hl{border-color:var(--ink)}
+.flowline{display:flex;align-items:stretch;gap:var(--sp-2);overflow-x:auto;padding-bottom:var(--sp-2);margin:var(--sp-4) 0}
+.step{flex:1 0 auto;min-width:calc(120*var(--u));max-width:calc(240*var(--u));padding:var(--sp-3);text-align:center;border:1px solid var(--line-2);border-radius:var(--r)}
+.step.hl{border-color:var(--ink);background:var(--tint);box-shadow:inset 0 0 0 1px var(--ink)}
+.arrow{flex:none;align-self:center;font-size:var(--t-h3);color:var(--ink-3)}
+.mock{margin:var(--sp-4) 0;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden}
+.mock::before{content:"";display:block;height:calc(20*var(--u));border-bottom:1px solid var(--line);background:radial-gradient(circle,var(--line-2) calc(2.5*var(--u)),transparent calc(3*var(--u))) var(--sp-2) 50%/calc(11*var(--u)) 100% no-repeat,radial-gradient(circle,var(--line-2) calc(2.5*var(--u)),transparent calc(3*var(--u))) calc(var(--sp-2) + 11*var(--u)) 50%/calc(11*var(--u)) 100% no-repeat,var(--tint)}
+.mock > *{margin:var(--sp-3)}
+svg.flow{display:block;width:100%;max-width:var(--brief-w);height:auto;margin:var(--sp-4) 0}
+.flow rect{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.3}
+.flow rect.done{fill:var(--ok-soft);stroke:var(--ok)}
+.flow rect.next{fill:var(--tint);stroke:var(--line-2);stroke-dasharray:4}
+.flow path{stroke:var(--ink-3);fill:none;stroke-width:1.3}
+.flow text{fill:var(--ink);font-family:var(--sans)}
+.q-ev > :first-child,.q-body > :first-child{margin-top:0}
+.q-ev > :last-child,.q-body > :last-child{margin-bottom:0}
+.q-ev > p{max-width:70ch}
+[data-theme="dark"] :is(.q-ev,.q-body) [style*="background:#f"]{color:#141817}   /* authored light panels */
+
+/* Questions. Text starts on --col everywhere: after the id, after the keycap, under the options. */
+.q,.locked-q{--bleed:0px;--halo:var(--sp-3);border-top:1px solid var(--line)}
+.q{outline:0}
+.q-head{color:var(--ink)}
+.q-btn{display:grid;grid-template-columns:var(--key) minmax(0,1fr) auto;column-gap:var(--sp-3);align-items:baseline;width:100%;padding:0;border-radius:0;background:none!important;color:inherit;text-align:left;font-weight:inherit;letter-spacing:inherit}
+.q-num{font-size:var(--t-meta);line-height:1;font-style:normal;font-weight:600;letter-spacing:0;color:var(--ink-3);white-space:nowrap}
+.q.done .q-num{color:var(--ink)}
+.q.cur .q-num{color:var(--accent)}
+.q-sum{display:none;max-width:calc(130*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-meta);line-height:var(--lh-meta);font-weight:600;letter-spacing:0;color:var(--ink-2)}
+.q.bad .q-sum{color:var(--risk)}
+.q-ctx,.q-body{margin:var(--sp-1) 0 0 var(--col);color:var(--ink-2)}
+.q-body{margin-top:var(--sp-2)}
+body[data-view="brief"] .q{padding:var(--sp-5) 0;scroll-margin:calc(var(--bar-h) + var(--sp-2)) 0 calc(var(--dock-h) + var(--sp-2))}
+body[data-view="brief"] .q-btn{cursor:default}
+body[data-view="split"] .q{--bleed:var(--gut);--halo:0px;padding:0 var(--gut)}
+body[data-view="split"] .q:last-child{border-bottom:1px solid var(--line)}
+body[data-view="split"] .q-btn{padding:var(--sp-3) 0}
+body[data-view="split"] .q:not(.cur){background:none;transition:background-color .14s}
+body[data-view="split"] .q:not(.cur):hover{background:var(--hover)}
+body[data-view="split"] .q:not(.cur) .q-head{font-size:var(--t-body);line-height:var(--lh-body);font-weight:500;letter-spacing:0;color:var(--ink-2)}
+body[data-view="split"] .q:not(.cur) .q-sum{display:block}
+body[data-ready][data-view="split"] .q:not(.cur) .q-panel{display:none}
+/* the open question takes the stage's own ground and covers the hairline between them */
+body[data-view="split"] .q.cur{background:var(--surface)}
+body[data-view="split"] .q.cur .q-btn{padding:var(--sp-4) 0 0;cursor:default}
+
+.opts{display:block;margin:var(--sp-3) 0 0;padding:0;border:0;min-width:0}
+.skip :is(.opts,.direct-wrap,.scale-wrap){opacity:.45}
+/* a tinted row reaches past the text: to the edges of the rail, or a little beyond the column in a brief */
+.opt{--row:transparent;margin:0 calc(-1*var(--bleed));padding:0 var(--bleed);border-top:1px solid var(--line);background:var(--row);box-shadow:calc(-1*var(--halo)) 0 0 var(--row),var(--halo) 0 0 var(--row);transition:background-color .14s,box-shadow .14s}
+.opt:last-child{border-bottom:1px solid var(--line)}
+.opt label{position:relative;display:grid;grid-template-columns:var(--key) minmax(0,1fr) auto;column-gap:var(--sp-3);align-items:start;padding:calc(10*var(--u)) 0;cursor:pointer}
+.opt label input{position:absolute;opacity:0;pointer-events:none}
+.opt:hover,.opt.on{--row:var(--tint)}
+.opt.on .k{border-color:var(--accent);color:var(--accent)}
+.opt:has(label input:checked){--row:var(--soft)}
+.opt:has(label input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.k{display:grid;place-items:center;width:var(--key);height:var(--key);border:1px solid var(--line-2);border-radius:50%;background:var(--surface);color:var(--ink-2);font-size:var(--t-meta);line-height:1;font-weight:600;font-style:normal;transition:background-color .14s,border-color .14s,color .14s}
+[data-multi] .k{border-radius:calc(4*var(--u))}
+.opt label input:checked + .k{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.opt b{font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600;color:var(--ink)}
+.opt small{display:block;font-size:var(--t-body);line-height:var(--lh-body);color:var(--ink-2)}
+.rec{margin-left:var(--sp-2);font-size:var(--t-meta);line-height:var(--lh-meta);font-style:normal;color:var(--ink-3);white-space:nowrap}
+.else .k{border-color:transparent;background:none;color:var(--ink-3)}
+.else b{font-weight:500;color:var(--ink-2)}
+.key{align-self:center;min-width:calc(18*var(--u));padding:0 var(--sp-1);border:1px solid var(--line-2);border-radius:calc(3*var(--u));color:var(--ink-3);font:500 var(--t-meta)/var(--lh-meta) var(--sans);text-align:center}
+.txt{display:block;width:100%;min-height:var(--ctl);padding:calc(7*var(--u)) var(--sp-3);border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.txt::placeholder,.bar input::placeholder{color:var(--ink-3);opacity:1}
+.txt:hover{border-color:var(--ink-3)}
+.txt:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.txt[aria-invalid="true"]{border-color:var(--risk)}
+.else .txt{width:calc(100% - var(--col));margin:0 0 var(--sp-3) var(--col)}
+.err{margin:calc(-1*var(--sp-1)) 0 var(--sp-3) var(--col);font-size:var(--t-meta);line-height:var(--lh-meta);font-weight:600;color:var(--risk)}
+.direct-wrap,.scale-wrap{margin:var(--sp-3) 0 0 var(--col)}
+.direct-wrap .err{margin:var(--sp-1) 0 0}
+.scale-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--ctl),1fr));gap:var(--sp-1)}
+.scale-btn{height:var(--ctl);padding:0;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600}
+.scale-btn:hover{border-color:var(--ink-3)}
+.scale-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.scale-labels{display:flex;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-1);font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3)}
+
+.quiet{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--ctl-s);margin:var(--sp-2) 0 0 calc(var(--col) - var(--sp-2))}
+body[data-view="split"] .q-panel{padding-bottom:var(--sp-3)}
+.quiet button{display:inline-flex;align-items:center;gap:var(--sp-1);height:var(--ctl-s);font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3);white-space:nowrap}
+.quiet button:hover{color:var(--ink)}
+.quiet [aria-pressed="true"]{color:var(--ink);background:var(--hover);font-weight:600}
+.quiet [data-act="next"]{margin-left:auto;padding:0 var(--sp-3);border:1px solid var(--line-2);color:var(--ink);font-weight:600}
+.quiet [data-act="next"]:hover{border-color:var(--ink)}
+.note-dot{width:var(--dot);height:var(--dot);border-radius:50%;background:var(--accent)}
+.txt.note{width:calc(100% - var(--col));margin:var(--sp-1) 0 var(--sp-1) var(--col)}
+
+/* Locked rounds: the record */
+.locked-view{max-width:calc(var(--record-w) + 2*var(--gut));margin:0 auto;padding:var(--sp-6) var(--gut)}
+.locked-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3)}
+.locked-head span{font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3);white-space:nowrap}
+.locked-notes{margin:var(--sp-3) 0 0;color:var(--ink-2)}
+.locked-notes b{color:var(--ink);margin-right:var(--sp-2)}
+.locked-view .ev{max-width:none;margin:var(--sp-4) 0}
+.locked-q{padding:var(--sp-5) 0}
+.locked-q:first-of-type{margin-top:var(--sp-5)}
+.locked-q .q-head{display:grid;grid-template-columns:var(--key) minmax(0,1fr);column-gap:var(--sp-3);align-items:baseline}
+.locked-q .q-body.wide{margin-left:0;margin-top:var(--sp-4)}
+.locked-q .opt:hover{--row:transparent}
+.locked-q .opt label{cursor:default}
+.locked-q .opt:not(.chosen) :is(b,small,.k){color:var(--ink-3);font-weight:400}
+.locked-q .opt.chosen{--row:var(--tint)}
+.locked-q .opt.chosen .k{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.locked-q .opt.chosen b{font-weight:600;color:var(--ink)}
+.locked-q.amended .opt.chosen b,.locked-q.amended .locked-val{text-decoration:line-through;text-decoration-color:var(--risk);text-decoration-thickness:1.5px}
+.locked-val{margin:var(--sp-3) 0 0 var(--col);font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600;overflow-wrap:anywhere}
+.locked-skip,.locked-note{margin:var(--sp-2) 0 0 var(--col);color:var(--ink-2)}
+.locked-skip{color:var(--ink-3)}
+.locked-note b{color:var(--ink);margin-right:var(--sp-2)}
+.amends{list-style:none;margin:var(--sp-3) 0 0 var(--col);padding:0;display:grid;gap:var(--sp-2)}
+.amends li{padding:var(--sp-2) var(--sp-3);border:1px solid var(--hl-line);border-radius:var(--r);background:var(--hl-soft)}
+.amends b{display:block;font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--hl)}
+details.amend{margin:var(--sp-2) 0 0 var(--col)}
+details.amend summary{width:fit-content;margin-left:calc(-1*var(--sp-2));padding:var(--sp-1) var(--sp-2);border-radius:var(--r);font-size:var(--t-meta);line-height:var(--lh-meta);color:var(--ink-3)}
+details.amend summary:hover{background:var(--hover);color:var(--ink)}
+details.amend textarea{margin-top:var(--sp-1);min-height:calc(66*var(--u));resize:vertical}
+
+/* Dock */
+body{--page-w:var(--brief-w)}
+body:has(.locked-view:not([hidden])){--page-w:var(--record-w)}
+.bar{position:sticky;bottom:0;z-index:10;display:flex;align-items:center;gap:var(--sp-2);height:var(--dock-h);padding:0 max(var(--gut),calc(50% - var(--page-w)/2));background:var(--canvas);border-top:1px solid var(--line)}
+body[data-view="split"] .bar{position:relative;padding:0 var(--gut)}
+.bar input{flex:1;min-width:0;height:var(--ctl);padding:0 var(--sp-3);border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface)}
+.bar input:hover{border-color:var(--ink-3)}
+.bar input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.bar-spacer{flex:1}
+.bar button{flex:none;min-width:calc(64*var(--u));height:var(--ctl);padding:0 var(--sp-3);border:1px solid var(--line-2);font-weight:600;color:var(--ink)}
+#copy{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+#copy:hover{background:var(--ink-2);border-color:var(--ink-2)}
+.bar-status{position:absolute;right:max(var(--gut),calc(50% - var(--page-w)/2));bottom:calc(100% + var(--sp-2));padding:var(--sp-1) var(--sp-3);border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:var(--t-meta);line-height:var(--lh-meta);font-weight:600;white-space:nowrap}
+body[data-view="split"] .bar-status{right:var(--gut)}
+.bar-status:empty{display:none}
+.bar-status.err-txt{background:var(--risk)}
+
+/* Dialogs */
+dialog.fallback{width:min(calc(640*var(--u)),calc(100vw - 2*var(--sp-4)));padding:var(--sp-4);border:1px solid var(--line-2);border-radius:calc(8*var(--u));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(12,15,14,.5)}
+dialog.fallback header{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-3);font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600}
+dialog.fallback textarea{width:100%;height:calc(240*var(--u));padding:var(--sp-3);border:1px solid var(--line-2);border-radius:var(--r);background:var(--canvas);font-family:var(--mono);font-size:var(--t-meta);line-height:var(--lh-meta)}
+.zoom{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:var(--sp-5);border:0;background:rgba(12,15,14,.82);cursor:zoom-out}
+.zoom[open]{display:grid;place-items:center}
+.zoom :is(img,svg){width:auto;height:auto;min-width:min(60vw,100%);max-width:100%;max-height:calc(100dvh - 2*var(--sp-5));object-fit:contain;border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.zoom img{background:#fff}
+
+@media (max-width:959.98px){
+  :root{--gut:calc(20*var(--u))}
+}
+@media (max-width:640px){
+  :root{--bar-h:calc(84*var(--u));--gut:calc(16*var(--u))}
+  .top{grid-template:1fr 1fr / minmax(0,1fr) auto;gap:0}
+  .tools{grid-column:1/-1;justify-content:space-between;margin-left:calc(-1*var(--sp-2))}
+  .nav-mid{margin-right:calc(-1*var(--sp-2));gap:var(--sp-1)}
+  .q-track{width:clamp(calc(36*var(--u)),calc(12*var(--u) * var(--qn,4)),calc(68*var(--u)))}
+}
+@media (max-width:440px){
+  .q-track,.q-tally{display:none}
+}
+@media (pointer:coarse){
+  :root{--ctl:calc(44*var(--u));--ctl-s:calc(40*var(--u));--bar-h:calc(60*var(--u))}
+}
+@media (pointer:coarse) and (max-width:640px){
+  :root{--ctl-s:calc(36*var(--u));--bar-h:calc(88*var(--u))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  :root,[data-size],[data-theme="dark"]{
+    color-scheme:light; --k:1;
+    --canvas:#fff; --surface:#fff; --hover:#f0f2f1; --tint:#f5f7f6;
+    --ink:#141817; --ink-2:#454c4b; --ink-3:#616967; --line:#d5dad8; --line-2:#aeb5b3;
+    --accent:#2540c2; --soft:#e9ecfa; --on-accent:#fff;
+    --ok:#256b42; --ok-soft:#e7f2eb; --ok-line:#b5d3c0; --risk:#a5322a; --risk-soft:#faecea; --risk-line:#e2bcb8;
+    --hl:#75540f; --hl-soft:#f6f0e0; --hl-line:#dccda3;
+  }
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .top,.bar,.stage-foot,.pop,#tip,details.amend,.quiet,dialog{display:none!important}
+  body,body[data-view]{display:block;height:auto;min-height:0;overflow:visible}
+  body[data-view="split"] :is(.stage,.asks){display:block;overflow:visible;padding:0;background:none;box-shadow:none}
+  body[data-view] .asks{max-width:none;padding:0}
+  .stage .ev{margin:0 auto var(--sp-5)}
+  .stage .block > svg{width:100%}
+  .ev[hidden]{display:block!important}
+  body[data-ready][data-view="split"] .q:not(.cur) .q-panel{display:block}
+  .opt,.block,.scale-wrap,.card,.ev{break-inside:avoid}
+  .q-head,.q-ctx,.block-title{break-after:avoid}
+}
+</style>
+</head>
+<body data-view="brief">
+
+<header class="top">
+  <div class="doc-title" id="doc-title"></div>
+  <div class="nav-mid">
+    <nav class="rounds" aria-label="Rounds">
+      <button type="button" class="icon" id="prev" aria-label="Previous round" title="Previous round"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+      <button type="button" id="round-btn" popovertarget="round-menu" aria-haspopup="true" aria-expanded="false"></button>
+      <button type="button" class="icon" id="next" aria-label="Next round" title="Next round"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+    </nav>
+    <span class="nav-sep" id="q-sep" aria-hidden="true" hidden></span>
+    <nav class="qnav" id="qnav" aria-label="Questions" hidden>
+      <button type="button" class="icon" id="q-prev" aria-label="Previous question" title="Previous question (K)"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+      <span class="q-cur" id="q-cur"></span>
+      <div class="q-track" id="q-track" role="group" aria-label="Question progress"></div>
+      <span class="q-tally" id="q-tally" title="Answered questions"></span>
+      <button type="button" class="icon" id="q-next" aria-label="Next question" title="Next question (J)"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+    </nav>
+  </div>
+  <div class="tools">
+    <button type="button" id="tree-btn" popovertarget="tree-pop" aria-haspopup="true" aria-expanded="false" hidden>Tree</button>
+    <div class="sizes" id="size" role="group" aria-label="Text and control size">
+      <button type="button" data-size-set="xs" title="Very small" aria-label="Very small" aria-pressed="false">XS</button>
+      <button type="button" data-size-set="s" title="Small" aria-label="Small" aria-pressed="false">S</button>
+      <button type="button" data-size-set="m" title="Medium" aria-label="Medium" aria-pressed="false">M</button>
+      <button type="button" data-size-set="l" title="Large" aria-label="Large" aria-pressed="false">L</button>
+      <button type="button" data-size-set="xl" title="Very large" aria-label="Very large" aria-pressed="false">XL</button>
+    </div>
+    <button type="button" class="icon" id="theme-btn" aria-label="Switch between light and dark" title="Switch between light and dark">
+      <svg class="disc" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<div id="round-menu" class="pop" popover aria-label="Rounds"></div>
+<div id="tree-pop" class="pop" popover aria-label="Decision tree"><div class="dag" id="dag"></div></div>
+
+<main id="main">
+  <div class="studio" id="studio" hidden>
+    <section class="stage" id="stage" aria-label="Evidence"></section>
+    <div class="stage-foot"><button type="button" id="overview" aria-pressed="false" hidden>All evidence</button></div>
+    <section class="asks" id="asks" aria-label="Questions"></section>
+  </div>
+  <section class="locked-view" id="locked-view" aria-label="Locked round" hidden></section>
+  <div class="empty" id="empty" hidden><b>No questions yet</b>They appear here once the first round is added.</div>
+</main>
+
+<footer class="bar" id="bar">
+  <input id="round-notes" placeholder="Round notes" aria-label="Round notes" autocomplete="off">
+  <span class="bar-spacer" id="bar-spacer" hidden></span>
+  <span class="bar-status" id="status" role="status"></span>
+  <button type="button" id="copy" title="Copy the answers as Markdown">Copy</button>
+  <button type="button" id="json" aria-label="Download JSON" title="Download the answers as JSON">JSON</button>
+</footer>
+
+<div id="tip" role="tooltip" hidden></div>
+<dialog class="zoom" id="zoom" aria-label="Enlarged figure"></dialog>
+<dialog class="fallback" id="copy-dlg" aria-label="Copy answers">
+  <header><span>Copy answers</span><button type="button" class="icon" id="copy-dlg-close" aria-label="Close"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></header>
+  <textarea id="copy-dlg-text" aria-label="Answers as Markdown" readonly></textarea>
+</dialog>
+
+<script type="application/json" id="grill-state">__STATE__</script>
+<script>
+(function () {
+  "use strict";
+  const S = JSON.parse(document.getElementById("grill-state").textContent);
+  const NO = "(no answer)", FREE = "(free answer)", ADVANCE_MS = 220;
+  const DOC_KEY = S.doc_key || S.doc || "grill";
+  const ROUNDS = Array.isArray(S.rounds) ? S.rounds : [];
+  const openRound = ROUNDS.find(r => r.status === "open") || null;
+  const lockedRounds = ROUNDS.filter(r => r.status === "locked");
+  const TREE_EDGES = Array.isArray(S.tree_edges) ? S.tree_edges : [];
+  const VISUAL_RE = /<(svg|figure|table|img|canvas|video|iframe)\b|\bclass=["'][^"']*\b(compare|card|flowline|gallery|mock|callout)\b/i;
+  const ZOOMABLE = "figure.fig img, figure.fig > svg";
+
+  const root = document.documentElement;
+  const $ = id => document.getElementById(id);
+  const qsa = (sel, el = document) => [...el.querySelectorAll(sel)];
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const today = () => new Date().toLocaleDateString("sv-SE");
+  const skey = (rid, kind) => `grill:${DOC_KEY}:${rid}:${kind}`;
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const loadJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const saveJSON = (k, v) => store(k, JSON.stringify(v));
+
+  const icon = d => `<svg class="ico" viewBox="0 0 12 12" aria-hidden="true">${d}</svg>`;
+  const ICON_LOCK = icon('<rect x="2" y="5.5" width="8" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/>');
+  const ICON_CHECK = icon('<path d="M2.5 6.3l2.3 2.3 4.7-5"/>');
+  const ICON_DOWN = icon('<path d="M3 4.5L6 7.5l3-3"/>');
+  const ICON_PEN = icon('<path d="M2 10l.6-2.5L8 2.1l1.9 1.9-5.4 5.4z"/>');
+  const hasPopover = "showPopover" in HTMLElement.prototype;
+  const wide = matchMedia("(min-width:960px)");
+  const calm = matchMedia("(prefers-reduced-motion:reduce)");
+
+  const qType = q => q.type || "single";
+  const isChoice = q => qType(q) === "single" || qType(q) === "multi";
+  const isTyped = q => qType(q) === "text" || qType(q) === "number";
+  const allowCustom = q => isChoice(q) && q.allow_custom !== false;
+  const qNum = (q, i) => q.id.length <= 3 ? q.id : i + 1;
+  const hasVisualHtml = html => typeof html === "string" && VISUAL_RE.test(html);
+  const hasVisuals = r => (r.blocks || []).length > 0 || hasVisualHtml(r.intro_html) || r.questions.some(q => hasVisualHtml(q.body_html));
+
+  /* An option's keycap. J K N S (and E while "Something else" is offered) are commands and always win, and 1–9 always
+     count positions. An option its letter cannot reach shows its position instead; a short label such as "S", or a "2"
+     that is not second, keeps its name and gets its position as a hint. */
+  function keyOf(q, i) {
+    const label = q.options[i].label, named = label.length <= 2, digit = i < 9 ? String(i + 1) : "";
+    const cap = named ? label : i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
+    const works = cap.length === 1 && (cap === digit || !/\d/.test(cap)) && !("jkns" + (allowCustom(q) ? "e" : "")).includes(cap.toLowerCase());
+    return works ? { cap, hint: "" } : named ? { cap, hint: digit } : { cap: digit || cap, hint: "" };
+  }
+
+  /* ── State ── */
+  let activeIdx = ROUNDS.length ? (openRound ? ROUNDS.indexOf(openRound) : ROUNDS.length - 1) : -1;
+  const hashIdx = () => ROUNDS.findIndex(r => "#" + r.id === location.hash);
+  if (hashIdx() >= 0) activeIdx = hashIdx();
+  let curQ = openRound && openRound.questions.length ? openRound.questions[0].id : null;
+  let overview = false, hover = null, focused = null;
+  const invalid = new Set();
+  const byId = id => openRound.questions.find(q => q.id === id);
+
+  const openState = { roundNotes: "", q: {} };
+  if (openRound) {
+    const saved = loadJSON(skey(openRound.id, "answers")) || {};
+    const drafts = loadJSON(skey(openRound.id, "draft:custom")) || {};
+    const savedNotes = loadJSON(skey(openRound.id, "round_notes"));
+    openState.roundNotes = typeof savedNotes === "string" ? savedNotes : (openRound.round_notes || "");
+    for (const q of openRound.questions) {
+      const a = saved[q.id] || {}, t = qType(q), labels = new Set((q.options || []).map(o => o.label));
+      const s = openState.q[q.id] = { choice: null, choices: [], custom: false, skip: false, value: "", bad: false, draft: "", note: "", noteOpen: false };
+      if (a.kind === "skip" || a.choice === NO) s.skip = true;
+      else if (a.kind === "custom" || a.choice === FREE) s.custom = allowCustom(q);
+      else if (t === "multi" && Array.isArray(a.choices)) s.choices = a.choices.filter(l => labels.has(l));
+      else if (t === "single" && labels.has(a.choice)) s.choice = a.choice;
+      else if (!isChoice(q) && a.value !== undefined && a.value !== null) s.value = String(a.value);
+      s.draft = [drafts[q.id], a.other, a.text].find(v => typeof v === "string") || "";
+      s.note = [a.note, a.qualifier].find(v => typeof v === "string") || "";
+    }
+  }
+  const amendState = {};
+  for (const r of lockedRounds) {
+    const saved = loadJSON(skey(r.id, "amend")) || {};
+    amendState[r.id] = {};
+    for (const q of r.questions || []) {
+      const text = typeof saved[q.id] === "string" ? saved[q.id].trim() : "";
+      if (text && !(q.amendments || []).some(m => m.text === text)) amendState[r.id][q.id] = text;
+    }
+  }
+
+  function persistOpen() {
+    if (!openRound) return;
+    const ans = {}, drafts = {};
+    for (const q of openRound.questions) {
+      const s = openState.q[q.id], t = qType(q);
+      drafts[q.id] = s.draft;
+      if (s.skip) ans[q.id] = { kind: "skip", choice: NO, note: s.note };
+      else if (s.custom) ans[q.id] = { kind: "custom", choice: FREE, note: s.note };
+      else if (t === "multi" && s.choices.length) ans[q.id] = { kind: "multi", choices: s.choices, note: s.note };
+      else if (t === "single" && s.choice) ans[q.id] = { kind: "option", choice: s.choice, note: s.note };
+      else if (!isChoice(q) && s.value !== "") ans[q.id] = { kind: "value", value: s.value, note: s.note };
+      else if (s.note) ans[q.id] = { choice: null, note: s.note };
+    }
+    saveJSON(skey(openRound.id, "answers"), ans);
+    saveJSON(skey(openRound.id, "draft:custom"), drafts);
+    saveJSON(skey(openRound.id, "round_notes"), openState.roundNotes);
+  }
+
+  // What stops a question from being exported or left with Next: "" when nothing does.
+  function problem(id) {
+    const s = openState.q[id];
+    return s.skip ? "" : s.custom && !s.draft.trim() ? "Needs text" : s.bad ? "Needs a number" : "";
+  }
+  function isAnswered(q) {
+    const s = openState.q[q.id];
+    return s.skip || !!s.choice || s.choices.length > 0 || (s.custom && !!s.draft.trim()) || s.value.trim() !== "";
+  }
+  // Chosen option labels of any question, open or locked.
+  function picks(q) {
+    const s = openState.q[q.id], a = q.answer || {};
+    if (s) return s.skip ? [] : s.choice ? [s.choice] : s.choices;
+    return Array.isArray(a.choices) ? a.choices : a.choice ? [a.choice] : [];
+  }
+
+  /* ── Evidence ── */
+  // The option a chart series or matrix column stands for: a question that cites the block wins.
+  function linkOption(r, bid, label) {
+    const hits = r.questions.filter(q => (q.options || []).some(o => o.label === label));
+    const q = hits.find(q => (q.evidence || []).includes(bid)) || hits[0];
+    return q ? { q, i: q.options.findIndex(o => o.label === label) } : null;
+  }
+  function renderMatrix(b, r) {
+    const cols = (b.columns || []).map(c => {
+      const col = typeof c === "string" ? { label: c } : c, link = col.option || col.link || col.key || "", hit = link && linkOption(r, b.id, link);
+      const cap = col.key || (hit ? keyOf(hit.q, hit.i).cap : "");
+      const attrs = !link ? "" : ` data-link-col="${esc(link)}"` + (r === openRound ? ` data-ev="${esc(hit ? hit.q.id : "*")}:${esc(link)}"` : "");
+      const on = hit && r !== openRound && picks(hit.q).includes(link) ? "on" : "";
+      return { attrs, on, live: hit && r === openRound, html: (cap ? `<b>${esc(cap)}</b>` : "") + esc(col.label || col.title || "") };
+    });
+    const head = cols.map(c => `<th scope="col" class="${c.on}"${c.attrs}>${c.live ? `<button type="button">${c.html}</button>` : c.html}</th>`).join("");
+    const rows = (b.rows || []).map(row => {
+      const [label, cells] = Array.isArray(row) ? [row[0], row.slice(1)] : [row.label || "", row.cells || []];
+      const tds = cells.map((cell, i) => {
+        const c = cols[i] || { attrs: "", on: "" };
+        const html = cell && typeof cell === "object"
+          ? (cell.dots ? `<span class="dots" role="img" aria-label="${esc(cell.label || cell.dots)}">${esc(cell.dots)}</span>` : esc(cell.text ?? cell.label ?? ""))
+          : esc(cell);
+        return `<td class="${c.on}"${c.attrs}>${html}</td>`;
+      }).join("");
+      return `<tr><th scope="row">${esc(label)}</th>${tds}</tr>`;
+    }).join("");
+    return `<table class="matrix"><thead><tr><td></td>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  function renderDiff(b) {
+    const before = String(b.before ?? "").split("\n"), after = String(b.after ?? "").split("\n");
+    // ponytail: marks lines absent from the other side; a real LCS diff if moved or repeated lines ever matter
+    const pane = (lines, other) => lines.map(l => `<span${other.includes(l) ? "" : ' class="chg"'}>${esc(l)}</span>`).join("");
+    return `<div class="diff">
+      <div class="diff-pane"><header>${esc(b.before_label || "Before")}</header><pre>${pane(before, after)}</pre></div>
+      <div class="diff-pane after"><header>${esc(b.after_label || "After")}</header><pre>${pane(after, before)}</pre></div>
+    </div>`;
+  }
+  function renderBlock(b, r) {
+    const id = b.id ? ` data-block-id="${esc(b.id)}"` : "";
+    const title = b.title ? `<figcaption class="block-title">${esc(b.title)}</figcaption>` : "";
+    if (b.type === "chart") return `<figure class="block"${id}>${title}${b.svg || ""}</figure>`;
+    if (b.type === "matrix") return `<figure class="block"${id}>${title}${renderMatrix(b, r)}</figure>`;
+    if (b.type === "diff") return `<figure class="block"${id}>${title}${renderDiff(b)}</figure>`;
+    if (b.type === "callout") {
+      return `<div class="block callout ${esc(b.kind || "note")}"${id}>${b.title ? `<b>${esc(b.title)}</b>` : ""}<div class="callout-body">${b.html || esc(b.text || "")}</div></div>`;
+    }
+    if (b.type === "figure") {
+      const body = b.svg || b.html || (b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt || b.caption || "")}">` : "");
+      return `<figure class="block fig"${id}>${title}${body}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
+    }
+    return `<div class="block"${id}>${title}${b.html || ""}</div>`;
+  }
+  function optionOf(ev) {
+    const i = ev.indexOf(":"), q = openRound && byId(ev.slice(0, i));
+    return q && (q.options || []).find(o => o.label === ev.slice(i + 1));
+  }
+  // Links chart series to options and makes linked marks and figures work from the keyboard.
+  function wireEvidence(el, r) {
+    for (const b of r.blocks || []) {
+      const fig = b.type === "chart" && b.series_links && b.id && el.querySelector(`[data-block-id="${CSS.escape(b.id)}"]`);
+      if (!fig) continue;
+      for (const [sid, to] of Object.entries(b.series_links)) {
+        const mark = fig.querySelector(`[data-series="${CSS.escape(sid)}"], #${CSS.escape(sid)}`);
+        if (!mark || !to || !to.q || !to.option) continue;
+        if (r === openRound) mark.dataset.ev = `${to.q}:${to.option}`;
+        else if (r.questions.some(q => q.id === to.q && picks(q).includes(to.option))) { mark.classList.add("on"); mark.closest("svg")?.classList.add("has"); }
+      }
+    }
+    for (const mark of qsa("svg [data-ev]", el)) {
+      const o = optionOf(mark.dataset.ev);
+      if (!o) continue;
+      mark.setAttribute("tabindex", "0");
+      mark.setAttribute("role", "button");
+      mark.setAttribute("aria-label", `Choose ${o.title || o.label}`);
+    }
+    for (const svg of qsa(".block > svg", el)) {
+      const box = svg.viewBox.baseVal;
+      if (box && box.height) svg.style.setProperty("--ar", box.width / box.height);
+    }
+    for (const cell of qsa("table.data tr:nth-child(2) > .num", el)) {   // a number column's heading lines up with its numbers
+      cell.closest("table").rows[0].cells[cell.cellIndex]?.classList.add("num");
+    }
+    for (const pic of qsa(ZOOMABLE, el)) {
+      if (pic.querySelector("[data-ev]")) continue;
+      pic.setAttribute("tabindex", "0");
+      pic.setAttribute("role", "button");
+      pic.setAttribute("aria-label", "Enlarge " + (pic.getAttribute("alt") || pic.getAttribute("aria-label") || "figure"));
+    }
+  }
+
+  // Each piece of evidence exists once: { el, owners } moves between the stage and its question, never copied.
+  let items = [];
+  function buildEvidence() {
+    const add = (html, owners, id) => {
+      const el = document.createElement("div");
+      el.className = "ev";
+      el.innerHTML = (owners.length ? `<div class="ev-tags">${owners.map(q => `<button type="button" class="ev-tag" data-go="${esc(q)}" title="Go to this question">${esc(q)}</button>`).join("")}</div>` : "") + html;
+      items.push({ el, owners, id });
+      $("stage").append(el);
+    };
+    if (hasVisualHtml(openRound.intro_html)) add(`<div class="block q-ev">${openRound.intro_html}</div>`, []);
+    for (const b of openRound.blocks || []) {
+      let owners = openRound.questions.filter(q => b.id && (q.evidence || []).includes(b.id)).map(q => q.id);
+      if (!owners.length && b.series_links) owners = [...new Set(Object.values(b.series_links).map(t => t && t.q))].filter(id => id && byId(id));
+      add(renderBlock(b, openRound), owners, b.id);
+    }
+    for (const q of openRound.questions) if (hasVisualHtml(q.body_html)) add(`<div class="block q-ev">${q.body_html}</div>`, [q.id]);
+  }
+
+  /* ── Open round ── */
+  function buildQuestion(q, idx) {
+    const t = qType(q), id = esc(q.id), err = `<p class="err" id="${id}-err" role="alert" hidden></p>`;
+    let answer = "";
+    if (isChoice(q)) {
+      const inp = t === "multi" ? "checkbox" : "radio";
+      const rows = q.options.map((o, i) => {
+        const key = keyOf(q, i);
+        return `<div class="opt" data-ev="${id}:${esc(o.label)}"><label><input type="${inp}" name="${id}" value="${esc(o.label)}"><i class="k">${esc(key.cap)}</i><span><b>${esc(o.title || o.label)}</b>${o.recommended ? '<i class="rec" role="img" aria-label="Recommended" title="Recommended">Rec</i>' : ""}${o.desc ? `<small>${o.desc}</small>` : ""}</span>${key.hint ? `<kbd class="key" aria-hidden="true">${key.hint}</kbd>` : ""}</label></div>`;
+      }).join("");
+      const other = allowCustom(q) ? `<div class="opt else"><label><input type="${inp}" name="${id}" value="${FREE}"><i class="k">${ICON_PEN}</i><span><b>Something else</b></span><kbd class="key" aria-hidden="true">E</kbd></label>
+        <input class="txt draft" placeholder="Your answer" aria-label="Your answer for ${id}" aria-describedby="${id}-err" autocomplete="off" hidden>${err}</div>` : "";
+      answer = `<fieldset class="opts" aria-labelledby="${id}-t"${t === "multi" ? " data-multi" : ""}>${rows}${other}</fieldset>`;
+    } else if (isTyped(q)) {
+      answer = `<div class="direct-wrap"><input class="txt direct" type="${t}" step="any" placeholder="${esc(q.placeholder || (t === "number" ? "Number" : "Your answer"))}" aria-labelledby="${id}-t" aria-describedby="${id}-err" autocomplete="off">${err}</div>`;
+    } else {
+      const { min, max } = scaleRange(q), sc = q.scale || {};
+      let steps = "";
+      for (let v = min; v <= max; v++) steps += `<button type="button" class="scale-btn" data-val="${v}" aria-pressed="false">${v}</button>`;
+      answer = `<div class="scale-wrap"><div class="scale-row" role="group" aria-labelledby="${id}-t">${steps}</div>${sc.min_label || sc.max_label ? `<div class="scale-labels"><span>${esc(sc.min_label || "")}</span><span>${esc(sc.max_label || "")}</span></div>` : ""}</div>`;
+    }
+    const refs = items.filter(it => it.owners.indexOf(q.id) > 0).map(it => {
+      const b = openRound.blocks.find(b => b.id === it.id);
+      return `<button type="button" class="ev-ref" data-go="${esc(it.owners[0])}">See ${b.title ? `“${esc(b.title)}”` : "the evidence"} under ${esc(it.owners[0])}</button>`;
+    }).join("");
+    return `<article class="q" id="${id}" tabindex="-1" aria-labelledby="${id}-t">
+      <h2 class="q-head"><button type="button" class="q-btn" aria-controls="${id}-panel"><i class="q-num">${esc(qNum(q, idx))}</i><span id="${id}-t">${esc(q.title)}</span><span class="q-sum"></span></button></h2>
+      <div class="q-panel" id="${id}-panel">
+        ${q.context ? `<p class="q-ctx">${esc(q.context)}</p>` : ""}${q.body_html && !hasVisualHtml(q.body_html) ? `<div class="q-body">${q.body_html}</div>` : ""}
+        <div class="ev-slot"></div>${refs}${answer}
+        <div class="quiet"><button type="button" data-act="note" aria-controls="${id}-note" aria-expanded="false">+ Note</button><button type="button" data-act="skip" aria-pressed="false">Don’t answer</button><button type="button" data-act="next" title="Next question (Enter)">Next</button></div>
+        <input class="txt note" id="${id}-note" placeholder="Note" aria-label="Note for ${id}" autocomplete="off" hidden>
+      </div>
+    </article>`;
+  }
+  function scaleRange(q) {
+    const sc = q.scale || {};
+    return { min: Number.isFinite(sc.min) ? sc.min : 1, max: Number.isFinite(sc.max) ? sc.max : 5 };
+  }
+  function answerText(q) {   // locked answers
+    const a = q.answer;
+    if (!a) return "Not answered";
+    if (a.choice === NO || a.kind === "skip") return "Don’t answer";
+    if (a.choice === FREE || a.kind === "custom") return "Other: " + (a.other || a.text || a.note || "");
+    if (Array.isArray(a.choices)) return a.choices.join(", ");
+    return a.value !== undefined && a.value !== null ? String(a.value) : a.choice || "";
+  }
+  function renderOpenRound() {
+    buildEvidence();
+    const n = ROUNDS.indexOf(openRound), prev = ROUNDS.slice(0, n).filter(r => r.status === "locked").pop();
+    const intro = openRound.intro_html && !hasVisualHtml(openRound.intro_html) ? `<div class="brief-intro">${openRound.intro_html}</div>` : "";
+    const prior = prev ? `<details class="prior"><summary>${ICON_LOCK}R${ROUNDS.indexOf(prev) + 1} ${esc(prev.title)}</summary><dl>${prev.questions.map(q => `<div><dt>${esc(q.title)}</dt><dd>${esc(answerText(q))}</dd></div>`).join("")}</dl></details>` : "";
+    $("asks").innerHTML = `<header class="asks-head"><h1>${esc(openRound.title)}</h1>${intro}${prior}</header>` + openRound.questions.map(buildQuestion).join("");
+    wireEvidence($("studio"), openRound);
+  }
+
+  let placed = "", printing = false;
+  function applyLayout() {
+    const isOpen = ROUNDS[activeIdx] === openRound && !!openRound;
+    const view = document.body.dataset.view = isOpen && wide.matches && !printing && hasVisuals(openRound) ? "split" : "brief";
+    if (!isOpen) return;
+    if (view !== placed) {     // moving a node restarts iframes, so only when the view really changes
+      placed = view;
+      let head = $("asks").querySelector(".asks-head");
+      const inOrder = [...items].sort((a, b) => evOrder(a, a.owners[0]) - evOrder(b, b.owners[0]));
+      for (const it of view === "split" ? items : inOrder) {
+        it.el.hidden = false;
+        if (view === "split") $("stage").append(it.el);
+        else if (it.owners.length) $(it.owners[0]).querySelector(".ev-slot").append(it.el);
+        else { head.after(it.el); head = it.el; }
+      }
+      for (const q of openRound.questions) {
+        const btn = $(q.id).querySelector(".q-btn");
+        if (view === "split") btn.setAttribute("aria-expanded", String(q.id === curQ)); else btn.removeAttribute("aria-expanded");
+      }
+    }
+    if (!("ready" in document.body.dataset)) {   // authored scripts run once, while everything still has its real size
+      runScripts($("studio"));
+      document.body.dataset.ready = "";
+    }
+    syncStage();
+  }
+  function evOrder(it, qid) {
+    const i = qid && it.id ? (byId(qid).evidence || []).indexOf(it.id) : -1;
+    return i < 0 ? items.length + items.indexOf(it) : i;
+  }
+
+  /* The stage shows the active question's evidence; without any, the round's shared evidence; failing that, everything. */
+  let shown = [];
+  function syncStage() {
+    if (placed !== "split") return;
+    let own = items.filter(it => it.owners.includes(curQ));
+    if (!own.length) own = items.filter(it => !it.owners.length);
+    if (!own.length) own = items;
+    const next = overview ? items : own, stage = $("stage");
+    for (const it of items) {
+      it.el.hidden = !next.includes(it);
+      it.el.style.order = overview ? "" : evOrder(it, curQ);
+    }
+    $("overview").hidden = own.length === items.length;
+    $("overview").setAttribute("aria-pressed", String(overview));
+    stage.classList.toggle("all", next.length === items.length && items.length > 1);
+    stage.classList.toggle("many", next.length > 1);
+    if (next.length !== shown.length || next.some((it, i) => it !== shown[i])) {
+      stage.scrollTop = 0;
+      if (shown.length && !calm.matches) stage.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
+      shown = next;
+    }
+  }
+
+  /* ── Locked rounds ── */
+  const lockedEls = new Map();   // built once per round, so authored scripts and open amendments survive a revisit
+  function lockedRound(r, idx) {
+    if (lockedEls.has(r)) return lockedEls.get(r);
+    const block = b => `<div class="ev">${renderBlock(b, r)}</div>`;
+    const ownerOf = b => r.questions.find(q => b.id && (q.evidence || []).includes(b.id));
+    const qs = r.questions.map((q, qi) => {
+      const a = q.answer, amds = q.amendments || [], chosen = picks(q), draft = amendState[r.id][q.id] || "";
+      const free = a && (a.choice === FREE || a.kind === "custom"), skipped = a && (a.choice === NO || a.kind === "skip");
+      const row = (on, cap, title, desc) => `<div class="opt${on ? " chosen" : ""}"><label><i class="k">${on ? ICON_CHECK : esc(cap)}</i><span><b>${title}</b>${desc ? `<small>${desc}</small>` : ""}</span></label></div>`;
+      let answer = "";
+      if (isChoice(q)) {
+        answer = q.options.map((o, i) => row(chosen.includes(o.label), keyOf(q, i).cap, esc(o.title || o.label), o.desc)).join("");
+        if (free) answer += row(true, "", esc(a.other || a.text || a.note || "Something else"), "Own answer");
+        answer = `<div class="opts"${qType(q) === "multi" ? " data-multi" : ""}>${answer}</div>`;
+      } else if (a && !skipped) answer = `<div class="locked-val">${esc(answerText(q))}</div>`;
+      if (!a || skipped) answer += `<p class="locked-skip">${answerText(q)}</p>`;
+      const own = free ? a.other || a.text || a.note : "";
+      return `<article class="locked-q${amds.length ? " amended" : ""}" id="l-${esc(q.id)}">
+        <h2 class="q-head"><i class="q-num">${esc(qNum(q, qi))}</i><span>${esc(q.title)}</span></h2>
+        ${q.context ? `<p class="q-ctx">${esc(q.context)}</p>` : ""}
+        ${q.body_html ? `<div class="q-body${hasVisualHtml(q.body_html) ? " wide" : ""}">${q.body_html}</div>` : ""}
+        ${(r.blocks || []).filter(b => ownerOf(b) === q).map(block).join("")}
+        ${answer}${a && a.note && a.note !== own ? `<p class="locked-note"><b>Note</b>${esc(a.note)}</p>` : ""}
+        ${amds.length ? `<ol class="amends">${amds.map(m => `<li><b>Amended ${esc(m.date)}</b>${esc(m.text)}</li>`).join("")}</ol>` : ""}
+        <details class="amend"${draft ? " open" : ""}><summary>Amend</summary>
+          <textarea class="txt" data-amend-r="${esc(r.id)}" data-amend-q="${esc(q.id)}" aria-label="Amendment for ${esc(q.id)}" placeholder="Why this changed and what replaces it">${esc(draft)}</textarea></details>
+      </article>`;
+    }).join("");
+    const el = document.createElement("div");
+    el.innerHTML = `<header class="locked-head"><h1>${esc(r.title)}</h1><span>R${idx + 1}, locked${r.date ? " " + esc(r.date) : ""}</span></header>
+      ${r.intro_html ? `<div class="brief-intro">${r.intro_html}</div>` : ""}${r.round_notes ? `<p class="locked-notes"><b>Round notes</b>${esc(r.round_notes)}</p>` : ""}
+      ${(r.blocks || []).filter(b => !ownerOf(b)).map(block).join("")}${qs}`;
+    wireEvidence(el, r);
+    lockedEls.set(r, el);
+    return el;
+  }
+
+  /* ── Sync ── */
+  function syncLinks() {
+    if (!openRound) return;
+    const at = hover || focused, lit = new Set(at ? [at] : []);
+    for (const q of openRound.questions) {
+      // one answer: a preview replaces the selection; several answers: it joins them
+      if (qType(q) === "single" && at && at.startsWith(q.id + ":")) continue;
+      for (const label of picks(q)) lit.add(`${q.id}:${label}`);
+    }
+    for (const el of qsa("#studio [data-ev]")) {
+      const on = lit.has(el.dataset.ev);
+      el.classList.toggle("on", on);
+      if (el.getAttribute("role") === "button") el.setAttribute("aria-pressed", String(on));
+    }
+    for (const svg of qsa("#studio .ev svg")) svg.classList.toggle("has", !!svg.querySelector("[data-ev].on"));
+  }
+  function syncQuestion(q) {
+    const el = $(q.id), s = openState.q[q.id], t = qType(q), why = problem(q.id);
+    if (!why) invalid.delete(q.id);
+    // evidence can sit inside the question, so look controls up by names authored HTML cannot share
+    const bad = invalid.has(q.id), field = el.querySelector(".txt.draft,.txt.direct"), err = $(q.id + "-err");
+    el.classList.toggle("done", isAnswered(q));
+    el.classList.toggle("skip", s.skip);
+    el.classList.toggle("bad", bad);
+    if (isChoice(q)) {
+      for (const i of qsa("fieldset label input", el)) i.checked = !s.skip && (i.value === FREE ? s.custom : t === "multi" ? s.choices.includes(i.value) : s.choice === i.value);
+      if (field) { field.hidden = !s.custom || s.skip; if (field.value !== s.draft) field.value = s.draft; }
+    } else if (field) {
+      if (field.value !== s.value) field.value = s.value;
+    } else {
+      for (const b of qsa(".scale-btn", el)) b.setAttribute("aria-pressed", String(!s.skip && s.value === b.dataset.val));
+    }
+    if (field) { field.setAttribute("aria-invalid", String(bad)); err.hidden = !bad; err.textContent = bad ? why : ""; }
+    el.querySelector(".q-sum").textContent = bad ? why : s.skip ? "Don’t answer" : s.custom ? s.draft : picks(q).join(", ") || s.value;
+    const note = $(q.id + "-note"), noteBtn = el.querySelector('[data-act="note"]');
+    note.hidden = !s.noteOpen;
+    if (note.value !== s.note) note.value = s.note;
+    noteBtn.setAttribute("aria-expanded", String(s.noteOpen));
+    noteBtn.innerHTML = s.noteOpen ? "− Note" : s.note.trim() ? '<span class="note-dot" aria-hidden="true"></span>Note' : "+ Note";
+    el.querySelector('[data-act="skip"]').setAttribute("aria-pressed", String(s.skip));
+    // a plain choice moves on by itself; everything else needs a way to say "done"
+    el.querySelector('[data-act="next"]').hidden = !nextOf(q.id) || !(t === "multi" || isTyped(q) || s.custom || s.skip);
+  }
+  function syncOpen() {
+    syncTree();
+    if (!openRound) return;
+    openRound.questions.forEach(syncQuestion);
+    syncLinks();
+    syncQNav();
+    persistOpen();
+  }
+
+  /* ── Decision tree (only when the state has tree_edges) ── */
+  function buildTree() {
+    if (!TREE_EDGES.length) return;
+    $("tree-btn").hidden = false;
+    const ids = [...new Set(TREE_EDGES.flatMap(e => [e.from, e.to]).filter(Boolean))];
+    const labelOf = id => {
+      const ri = ROUNDS.findIndex(r => r.id === id);
+      if (ri >= 0) return `R${ri + 1} ${ROUNDS[ri].title}`;
+      const q = ROUNDS.flatMap(r => r.questions || []).find(q => q.id === id);
+      return q ? `${q.id} ${q.title}` : id;
+    };
+    const inDeg = {}, adj = {}, rank = {}, pos = {}, cols = [];
+    ids.forEach(id => { inDeg[id] = 0; adj[id] = []; rank[id] = 0; });
+    TREE_EDGES.forEach(e => { if (e.from && e.to) { adj[e.from].push(e.to); inDeg[e.to]++; } });
+    for (const queue = ids.filter(id => !inDeg[id]); queue.length;) {
+      const u = queue.shift();
+      for (const v of adj[u]) { rank[v] = Math.max(rank[v], rank[u] + 1); if (!--inDeg[v]) queue.push(v); }
+    }
+    ids.forEach(id => { (cols[rank[id]] = cols[rank[id]] || []).push(id); });
+    const W = 196, H = 32, GX = 40, GY = 18;
+    // each column follows the rows of what leads into it, which keeps most edges from crossing
+    const pull = id => { const ys = TREE_EDGES.filter(e => e.to === id && pos[e.from]).map(e => pos[e.from].y); return ys.length ? ys.reduce((a, b) => a + b) / ys.length : Infinity; };
+    cols.forEach((col, x) => {
+      const at = x ? new Map(col.map(id => [id, pull(id)])) : null;
+      if (at) col.sort((a, b) => at.get(a) === at.get(b) ? 0 : at.get(a) - at.get(b));
+      col.forEach((id, y) => { pos[id] = { x: x * (W + GX), y: y * (H + GY) }; });
+    });
+    const w = cols.length * (W + GX) - GX, h = Math.max(...cols.map(c => c.length)) * (H + GY) - GY;
+    const paths = TREE_EDGES.map((e, i) => {
+      const a = pos[e.from], b = pos[e.to];
+      if (!a || !b) return "";
+      const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mx = (x1 + x2) / 2;
+      return `<path data-edge="${i}" d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}"/>`;
+    }).join("");
+    const isLocked = id => lockedRounds.some(r => r.id === id || r.questions.some(q => q.id === id));
+    $("dag").style.cssText = `width:calc(${w}*var(--u));height:calc(${h}*var(--u))`;
+    $("dag").innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${paths}</svg>` + ids.map(id =>
+      `<button type="button" class="${isLocked(id) ? "lock" : ""}" data-nav="${esc(id)}" title="${esc(labelOf(id))}" style="left:calc(${pos[id].x}*var(--u));top:calc(${pos[id].y}*var(--u));width:calc(${W}*var(--u))">${esc(labelOf(id))}</button>`).join("");
+  }
+  function syncTree() {
+    for (const b of qsa("#dag button:not(.lock)")) { const q = openRound && byId(b.dataset.nav); b.classList.toggle("done", !!q && isAnswered(q)); }
+    TREE_EDGES.forEach((e, i) => {
+      const p = $("dag").querySelector(`[data-edge="${i}"]`);
+      if (!p || !e.when) return;
+      const when = String(e.when), cut = when.indexOf(":"), q = ROUNDS.flatMap(r => r.questions || []).find(q => q.id === when.slice(0, cut));
+      const chosen = q ? picks(q) : [];
+      p.setAttribute("class", !chosen.length ? "" : chosen.includes(when.slice(cut + 1)) ? "on" : "cut");
+    });
+  }
+
+  /* ── Navigation ── */
+  function buildQNav() {
+    if (!openRound || openRound.questions.length < 2) return;
+    const qs = openRound.questions, track = $("q-track");
+    track.style.setProperty("--qn", qs.length);
+    track.innerHTML = qs.map((q, i) =>
+      `<button type="button" class="q-seg" data-go="${esc(q.id)}" data-tip="" aria-label="${esc(qNum(q, i))}: ${esc(q.title)}"><span aria-hidden="true"></span></button>`).join("");
+  }
+  function syncQNav() {
+    const show = !!openRound && ROUNDS[activeIdx] === openRound && openRound.questions.length > 1;
+    $("qnav").hidden = $("q-sep").hidden = !show;
+    if (!show) return;
+    const qs = openRound.questions, idx = Math.max(0, qs.findIndex(q => q.id === curQ));
+    const answered = qs.filter(q => isAnswered(q) && !openState.q[q.id].skip).length;
+    $("q-cur").textContent = qNum(qs[idx], idx);
+    $("q-tally").textContent = `${answered}/${qs.length}`;
+    $("q-tally").classList.toggle("all", answered === qs.length);
+    $("q-tally").setAttribute("aria-label", `${answered} of ${qs.length} answered`);
+    $("q-prev").disabled = idx === 0;
+    $("q-next").disabled = idx === qs.length - 1;
+    for (const [i, b] of qsa("#q-track .q-seg").entries()) {
+      const id = b.dataset.go, q = byId(id), s = openState.q[id], cur = id === curQ;
+      const ans = isAnswered(q) && !s.skip, bad = invalid.has(id);
+      b.classList.toggle("cur", cur);
+      b.classList.toggle("done", ans);
+      b.classList.toggle("skip", s.skip);
+      b.classList.toggle("bad", bad);
+      b.toggleAttribute("aria-current", cur);
+      const state = bad ? "Needs text" : s.skip ? "Skipped" : ans ? `Answered (${s.custom ? s.draft.trim() : picks(q).join(", ") || s.value})` : "Unanswered";
+      b.dataset.tip = `${qNum(q, i)} · ${q.title} — ${state}`;
+      b.setAttribute("aria-label", `${qNum(q, i)} ${q.title}, ${state}`);
+    }
+  }
+  function buildRoundMenu() {
+    $("round-menu").innerHTML = ROUNDS.map((r, i) =>
+      `<button type="button" class="${r.status === "open" ? "now" : "lock"}" data-round="${i}"><span>R${i + 1}</span><span>${esc(r.title)}</span><i>${r.status === "open" ? "" : ICON_CHECK}</i></button>`).join("");
+  }
+  function showRound(idx) {
+    cancelAdvance();
+    if (!ROUNDS.length) {
+      $("empty").hidden = $("bar-spacer").hidden = false;
+      $("round-btn").textContent = "—";
+      $("round-btn").disabled = $("prev").disabled = $("next").disabled = true;
+      $("round-notes").hidden = true;
+      return;
+    }
+    activeIdx = Math.max(0, Math.min(ROUNDS.length - 1, idx));
+    const r = ROUNDS[activeIdx], isOpen = r === openRound, record = $("locked-view");
+    $("round-btn").innerHTML = `R${activeIdx + 1} <span>/ ${ROUNDS.length}</span>${ICON_DOWN}`;
+    $("round-btn").setAttribute("aria-label", `Round ${activeIdx + 1} of ${ROUNDS.length}, ${r.title}`);
+    $("prev").disabled = activeIdx === 0;
+    $("next").disabled = activeIdx === ROUNDS.length - 1;
+    for (const b of qsa("#round-menu button")) b.toggleAttribute("aria-current", +b.dataset.round === activeIdx);
+    $("studio").hidden = !isOpen;
+    record.hidden = isOpen;
+    $("round-notes").hidden = !isOpen;
+    $("bar-spacer").hidden = isOpen;
+    if (isOpen) record.replaceChildren();
+    else {
+      const fresh = !lockedEls.has(r);
+      record.replaceChildren(lockedRound(r, activeIdx));
+      if (fresh) runScripts(record);
+    }
+    applyLayout();
+    syncQNav();
+    document.title = `${S.title} · R${activeIdx + 1}`;
+    history.replaceState(null, "", "#" + r.id);
+    scrollTo(0, 0);
+  }
+  function setCur(id) {
+    if (id === curQ) return;
+    curQ = id;
+    overview = false;
+    markCur();
+    syncStage();
+  }
+  function markCur() {
+    for (const q of openRound.questions) {
+      const el = $(q.id), cur = q.id === curQ;
+      el.classList.toggle("cur", cur);
+      if (placed === "split") el.querySelector(".q-btn").setAttribute("aria-expanded", String(cur));
+    }
+    syncQNav();
+  }
+  // Deliberate navigation: drops a pending advance and leaves the overview.
+  function go(id, keepFocus) {
+    cancelAdvance();
+    setCur(id);
+    if (overview) { overview = false; syncStage(); }
+    const el = $(id), room = placed === "split" ? $("asks").clientHeight : innerHeight - $("bar").offsetHeight - document.querySelector(".top").offsetHeight;
+    if (!keepFocus) el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: el.offsetHeight > room ? "start" : "nearest", behavior: placed === "split" || calm.matches ? "auto" : "smooth" });
+  }
+  // The next unanswered question further down, else simply the next one; never wraps round.
+  function nextOf(id) {
+    const qs = openRound.questions, ahead = qs.slice(qs.findIndex(q => q.id === id) + 1);
+    return (ahead.find(q => !isAnswered(q)) || ahead[0] || {}).id;
+  }
+  let advanceTimer;
+  const cancelAdvance = () => clearTimeout(advanceTimer);
+  function advanceSoon(id) {
+    cancelAdvance();
+    advanceTimer = setTimeout(() => { const next = nextOf(id); if (next) go(next); }, ADVANCE_MS);
+  }
+  function flag(id) {   // show why a question cannot be left or exported, and put the cursor where the fix goes
+    invalid.add(id);
+    syncOpen();
+    $(id).querySelector(".txt.draft,.txt.direct").focus();
+  }
+  function leave(id) {
+    if (problem(id)) return flag(id);
+    const next = nextOf(id);
+    if (next) go(next);
+  }
+
+  /* ── Actions ── */
+  function pickOption(qid, value, { force, stay } = {}) {
+    const q = byId(qid);
+    if (!q) return;
+    cancelAdvance();
+    const s = openState.q[qid], multi = qType(q) === "multi", same = !s.skip && !s.custom && s.choice === value;
+    if (s.skip) Object.assign(s, { skip: false, choice: null, choices: [], custom: false });
+    if (value === FREE) {
+      s.custom = force || !multi || !s.custom;
+      s.choice = null;
+      s.choices = [];
+    } else {
+      s.custom = false;
+      if (multi) s.choices = s.choices.includes(value) ? s.choices.filter(x => x !== value) : [...s.choices, value];
+      else s.choice = value;
+    }
+    hover = focused = null;
+    setCur(qid);
+    syncOpen();
+    if (stay) return;
+    if (value === FREE) { if (s.custom) $(qid).querySelector(".txt.draft").focus(); }
+    else if (!multi && !same) advanceSoon(qid);
+  }
+  function pickEvidence(ev) {
+    hideTip();
+    if (optionOf(ev)) pickOption(ev.slice(0, ev.indexOf(":")), ev.slice(ev.indexOf(":") + 1));
+  }
+  function setScale(qid, value, toggle) {
+    const s = openState.q[qid], same = !s.skip && s.value === value;
+    cancelAdvance();
+    s.skip = false;
+    s.value = same && toggle ? "" : value;
+    setCur(qid);
+    syncOpen();
+    if (!same) advanceSoon(qid);
+  }
+  function toggleSkip(qid) {
+    cancelAdvance();
+    openState.q[qid].skip = !openState.q[qid].skip;
+    syncOpen();
+  }
+  function toggleNote(qid) {
+    cancelAdvance();
+    const s = openState.q[qid];
+    s.noteOpen = !s.noteOpen;
+    syncOpen();
+    $(s.noteOpen ? qid + "-note" : qid).focus({ preventScroll: !s.noteOpen });
+  }
+
+  /* ── Export (the contract of grill.py apply) ── */
+  function validateExport() {
+    const bad = openRound ? openRound.questions.map(q => q.id).filter(problem) : [];
+    if (!bad.length) return true;
+    bad.forEach(id => invalid.add(id));
+    if (ROUNDS[activeIdx] !== openRound) showRound(ROUNDS.indexOf(openRound));
+    go(bad[0]);
+    flag(bad[0]);
+    setStatus(problem(bad[0]), true);
+    return false;
+  }
+  function exportPayload() {
+    const payload = { doc: S.doc };
+    if (openRound) {
+      payload.round = openRound.id;
+      payload.round_notes = openState.roundNotes.trim();
+      payload.answers = {};
+      for (const q of openRound.questions) {
+        const s = openState.q[q.id], t = qType(q), note = s.note.trim();
+        if (s.skip) payload.answers[q.id] = { kind: "skip", choice: NO, note };
+        else if (s.custom) payload.answers[q.id] = { kind: "custom", choice: FREE, other: s.draft.trim(), note };
+        else if (t === "multi" && s.choices.length) payload.answers[q.id] = { kind: "multi", choices: [...s.choices], note };
+        else if (t === "single" && s.choice) payload.answers[q.id] = { kind: "option", choice: s.choice, note };
+        else if (!isChoice(q) && s.value.trim() !== "") payload.answers[q.id] = { kind: "value", value: t === "text" ? s.value.trim() : Number(s.value), note };
+        else if (note) payload.answers[q.id] = { choice: null, note };
+      }
+    }
+    payload.amendments = lockedRounds.flatMap(r =>
+      Object.entries(amendState[r.id]).filter(([, text]) => text.trim()).map(([question, text]) => ({ question, text: text.trim(), date: today() })));
+    return payload;
+  }
+  function exportMarkdown() {
+    const d = exportPayload(), lines = [`## ${S.title}` + (openRound ? ` · R${ROUNDS.indexOf(openRound) + 1} ${openRound.title}` : ""), ""];
+    if (openRound) {
+      for (const q of openRound.questions) {
+        const a = d.answers[q.id];
+        const val = !a ? "Open"
+          : a.kind === "skip" ? "Don’t answer"
+          : a.kind === "custom" ? "Other: " + a.other
+          : a.kind === "multi" ? a.choices.join(", ")
+          : a.kind === "value" ? String(a.value)
+          : (a.choice || "Open");
+        lines.push(`- **${q.id} ${q.title}**: ${val}`);
+        if (a && a.note) lines.push(`  - Note: ${a.note}`);
+      }
+      if (d.round_notes) lines.push("", `**Round notes:** ${d.round_notes}`);
+    }
+    if (d.amendments.length) {
+      lines.push("", "**Amendments**");
+      for (const m of d.amendments) lines.push(`- ${m.question} (${m.date}): ${m.text}`);
+    }
+    lines.push("", "```grill-answers", JSON.stringify(d), "```");
+    return lines.join("\n");
+  }
+  let statusTimer;
+  function setStatus(msg, isErr) {
+    const el = $("status");
+    el.textContent = msg;
+    el.classList.toggle("err-txt", !!isErr);
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { el.textContent = ""; }, 2200);
+  }
+  async function copyExport() {
+    cancelAdvance();
+    if (!validateExport()) return;
+    const text = exportMarkdown();
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Copied");
+    } catch {   // no clipboard API, or it refused: try the old command, then offer the text itself
+      const ta = document.createElement("textarea"), back = document.activeElement;
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      ta.remove();
+      back?.focus({ preventScroll: true });
+      if (ok) return setStatus("Copied");
+      $("copy-dlg-text").value = text;
+      $("copy-dlg").showModal();
+      $("copy-dlg-text").select();
+    }
+  }
+  function downloadExport() {
+    cancelAdvance();
+    if (!validateExport()) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(exportPayload(), null, 2)], { type: "application/json" }));
+    a.download = `${S.doc}-${openRound ? openRound.id : "amendments"}-answers.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setStatus("Saved JSON");
+  }
+
+  /* ── Popovers, tooltip, lightbox ── */
+  function togglePop(pop, btn) {   // browsers without the popover API
+    const open = !pop.classList.contains("is-open");
+    closePops();
+    pop.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+  }
+  function closePops() {
+    for (const p of qsa(".pop")) {
+      if (hasPopover && p.matches(":popover-open")) p.hidePopover();
+      p.classList.remove("is-open");
+    }
+    $("round-btn").setAttribute("aria-expanded", "false");
+    $("tree-btn").setAttribute("aria-expanded", "false");
+  }
+  const hideTip = () => { $("tip").hidden = true; };
+  // Linked marks explain their option; authors can add their own text with data-tip.
+  function showTip(target, x, y) {
+    const el = target.closest("[data-tip], #studio .ev [data-ev]"), tip = $("tip");
+    const o = el && !el.dataset.tip && optionOf(el.dataset.ev);
+    if (!el || (!o && !el.dataset.tip)) return hideTip();
+    if (o) tip.innerHTML = `<b>${esc(o.title || o.label)}</b>${o.desc || ""}`; else tip.textContent = el.dataset.tip;
+    tip.hidden = false;
+    const box = tip.getBoundingClientRect(), r = el.getBoundingClientRect(), gap = 14;
+    x = Math.max(8, Math.min(innerWidth - box.width - 8, (x ?? r.left + r.width / 2) - box.width / 2));
+    y = y ?? r.top;
+    tip.style.left = x + "px";
+    tip.style.top = (y - box.height - gap < 8 ? y + gap + 8 : y - box.height - gap) + "px";
+  }
+  let unzoom = () => {};
+  function zoom(pic) {   // the figure itself moves into the dialog and back, so its ids stay unique
+    const hold = document.createElement("div"), box = $("zoom");
+    unzoom = () => { unzoom = () => {}; hold.replaceWith(pic); pic.focus({ preventScroll: true }); };
+    hold.style.height = pic.getBoundingClientRect().height + "px";
+    pic.replaceWith(hold);
+    box.replaceChildren(pic);
+    box.showModal();
+  }
+  // Put the figure back in the same step: the dialog's own close event only arrives a task later.
+  function closeZoom() { $("zoom").close(); unzoom(); }
+  function runScripts(el) {   // scripts set through innerHTML are inert until replaced
+    for (const old of qsa("script", el)) {
+      const s = document.createElement("script");
+      for (const a of old.attributes) s.setAttribute(a.name, a.value);
+      s.async = false;
+      s.textContent = old.textContent;
+      old.replaceWith(s);
+    }
+  }
+
+  /* ── Settings ── */
+  function choose(name, value) {
+    root.dataset[name] = value;
+    store("grill:" + name, value);
+    const u = new URL(location.href);
+    if (u.searchParams.has(name)) {   // otherwise the query would undo this choice on the next reload
+      u.searchParams.delete(name);
+      try { history.replaceState(null, "", u); } catch {}
+    }
+    syncSize();
+  }
+  const syncSize = () => { for (const b of qsa("[data-size-set]")) b.setAttribute("aria-pressed", String(b.dataset.sizeSet === root.dataset.size)); };
+
+  /* ── Init ── */
+  $("doc-title").textContent = $("doc-title").title = S.title || S.doc || "Grilling";
+  $("round-notes").value = openState.roundNotes;
+  syncSize();
+  if (openRound) { renderOpenRound(); buildQNav(); markCur(); }
+  buildRoundMenu();
+  buildTree();
+  showRound(activeIdx);
+  syncOpen();
+
+  /* ── Events ── */
+  $("prev").onclick = () => showRound(activeIdx - 1);
+  $("next").onclick = () => showRound(activeIdx + 1);
+  const stepQ = d => {
+    if (!openRound) return;
+    const qs = openRound.questions, i = qs.findIndex(q => q.id === curQ), next = qs[i + d];
+    if (next) go(next.id);
+  };
+  $("q-prev").onclick = () => stepQ(-1);
+  $("q-next").onclick = () => stepQ(1);
+  if (!hasPopover) {   // otherwise popovertarget does it, including closing on a second click
+    $("round-btn").onclick = () => togglePop($("round-menu"), $("round-btn"));
+    $("tree-btn").onclick = () => togglePop($("tree-pop"), $("tree-btn"));
+  }
+  for (const [pop, btn] of [["round-menu", "round-btn"], ["tree-pop", "tree-btn"]]) {   // beforetoggle is synchronous, toggle is not
+    $(pop).addEventListener("beforetoggle", e => $(btn).setAttribute("aria-expanded", String(e.newState === "open")));
+  }
+  $("round-menu").addEventListener("toggle", e => { if (e.newState === "open") $("round-menu").querySelector("[aria-current]")?.focus(); });
+  $("theme-btn").onclick = () => choose("theme", root.dataset.theme === "dark" ? "light" : "dark");
+  $("size").onclick = e => { const b = e.target.closest("[data-size-set]"); if (b) choose("size", b.dataset.sizeSet); };
+  $("overview").onclick = () => { cancelAdvance(); overview = !overview; syncStage(); };
+  $("round-notes").oninput = e => { openState.roundNotes = e.target.value; persistOpen(); };
+  $("copy").onclick = copyExport;
+  $("json").onclick = downloadExport;
+  $("copy-dlg-close").onclick = () => $("copy-dlg").close();
+  $("zoom").onclick = closeZoom;
+  $("zoom").addEventListener("cancel", e => { e.preventDefault(); closeZoom(); });
+  $("zoom").addEventListener("close", () => unzoom());   // any other way the browser closes it
+  wide.addEventListener("change", applyLayout);
+  addEventListener("beforeprint", () => { printing = true; applyLayout(); });
+  addEventListener("afterprint", () => { printing = false; applyLayout(); });
+  addEventListener("hashchange", () => { const i = hashIdx(); if (i >= 0 && i !== activeIdx) showRound(i); });
+  // Not on "scroll": a scroll that brought the mark under the pointer reports late and would hide the tip just shown.
+  addEventListener("wheel", hideTip, { passive: true });
+  addEventListener("scroll", () => { if (focused && !hover) showTip(document.activeElement); }, { capture: true, passive: true });
+
+  document.addEventListener("click", e => {
+    const at = sel => e.target.closest(sel);
+    if (at("dialog")) return;
+    const ev = at("#studio .ev [data-ev]");
+    if (ev) return pickEvidence(ev.dataset.ev);
+    const pic = at(ZOOMABLE);
+    if (pic && !pic.querySelector("[data-ev]")) return zoom(pic);
+    const round = at("[data-round]");
+    if (round) { closePops(); return showRound(+round.dataset.round); }
+    const node = at("[data-nav]");
+    if (node) {
+      closePops();
+      const id = node.dataset.nav, ri = ROUNDS.findIndex(r => r.id === id || (r.questions || []).some(q => q.id === id));
+      if (ri < 0) return;
+      if (ri !== activeIdx) showRound(ri);
+      if (ROUNDS[ri].id === id) return;
+      if (ROUNDS[ri] === openRound) go(id); else $(`l-${id}`)?.scrollIntoView({ block: "start" });
+      return;
+    }
+    const link = at("[data-go]");
+    if (link) return go(link.dataset.go);
+    const el = at("#asks .q");
+    if (!el) return;
+    if (at(".q-btn")) return go(el.id, true);
+    const step = at(".scale-btn"), act = at("[data-act]");
+    if (step) return setScale(el.id, step.dataset.val, true);
+    if (el.id !== curQ) { cancelAdvance(); setCur(el.id); }
+    if (act) ({ skip: toggleSkip, note: toggleNote, next: leave })[act.dataset.act](el.id);
+  });
+
+  let byArrow = false;   // arrow keys browse native radios; the choice counts, but the page waits for Enter
+  $("asks").addEventListener("change", e => {
+    if (e.target.closest("fieldset.opts label")) pickOption(e.target.closest(".q").id, e.target.value, { stay: byArrow });
+    byArrow = false;
+  });
+  $("asks").addEventListener("input", e => {
+    const el = e.target.closest(".q"), s = el && openState.q[el.id], is = c => e.target.matches(".txt." + c);
+    if (!s) return;
+    if (is("draft")) s.draft = e.target.value;
+    else if (is("note")) s.note = e.target.value;
+    else if (is("direct")) { s.skip = false; s.value = e.target.value; s.bad = e.target.validity.badInput; }
+    else return;
+    syncOpen();
+  });
+  $("locked-view").addEventListener("input", e => {
+    const { amendR: rid, amendQ: qid } = e.target.dataset;
+    if (!rid) return;
+    const v = e.target.value.trim();
+    if (v) amendState[rid][qid] = v; else delete amendState[rid][qid];
+    saveJSON(skey(rid, "amend"), amendState[rid]);
+  });
+
+  const isTyping = el => el.matches("input:not([type=radio]):not([type=checkbox]),textarea,select,[contenteditable]");
+  document.addEventListener("focusin", e => {
+    if (isTyping(e.target)) cancelAdvance();   // never pull the page away from someone who started typing
+    const el = e.target.closest("#asks .q");
+    if (el && el.id !== curQ && !e.target.closest(".q-btn")) { cancelAdvance(); setCur(el.id); }
+    const ev = e.target.matches(":focus-visible") && e.target.closest("#studio [data-ev]");
+    focused = ev ? ev.dataset.ev : null;
+    if (ev && !hover) showTip(e.target); else if (!hover) hideTip();
+    syncLinks();
+  });
+  document.addEventListener("focusout", () => { if (focused) { focused = null; hideTip(); syncLinks(); } });
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType === "touch") return;
+    const ev = e.target.closest("#studio [data-ev]"), next = ev ? ev.dataset.ev : null;
+    showTip(e.target, e.clientX, e.clientY);
+    if (next !== hover) { hover = next; syncLinks(); }
+  });
+  root.addEventListener("pointerleave", () => { hideTip(); if (hover) { hover = null; syncLinks(); } });
+
+  document.addEventListener("keydown", e => {
+    if (e.isComposing || document.querySelector("dialog[open]")) return;   // dialogs close themselves on Escape
+    byArrow = e.key.startsWith("Arrow");
+    const t = e.target, typing = isTyping(t);
+    if (e.key === "Escape") {
+      cancelAdvance();
+      closePops();
+      hideTip();
+      const el = t.closest(".q");
+      if (typing) { if (el) el.focus({ preventScroll: true }); else t.blur(); }
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); return copyExport(); }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const press = e.key === "Enter" || e.key === " ";
+    if (press && t.matches("svg [data-ev]")) { e.preventDefault(); return pickEvidence(t.dataset.ev); }
+    if (press && t.matches(ZOOMABLE)) { e.preventDefault(); return zoom(t); }
+    if (!openRound || ROUNDS[activeIdx] !== openRound || !curQ || t.closest(".pop")) return;
+    const q = byId(curQ), type = qType(q), qs = openRound.questions, idx = qs.indexOf(q);
+    if (e.key === "Enter") {
+      if (typing ? !t.closest("#asks .q") || t.tagName === "TEXTAREA" : t.closest("a,summary,button") && t.closest(".q-btn")?.closest(".q").id !== curQ) return;
+      if (!typing && !isAnswered(q) && !problem(curQ)) {     // nothing given yet: go to the field, or wait for a choice
+        if (isTyped(q)) { e.preventDefault(); return $(curQ).querySelector(".txt.direct").focus(); }
+        if (type !== "multi") return;
+      }
+      e.preventDefault();
+      return leave(curQ);
+    }
+    if (typing) return;
+    const key = e.key.toLowerCase();
+    if (key === "j") go(qs[Math.min(idx + 1, qs.length - 1)].id);
+    else if (key === "k") go(qs[Math.max(idx - 1, 0)].id);
+    else if (key === "n") toggleNote(curQ);
+    else if (key === "s") toggleSkip(curQ);
+    else if (key === "e" && allowCustom(q)) pickOption(curQ, FREE, { force: true });
+    else if (type === "scale" && /^[0-9]$/.test(key)) {
+      const { min, max } = scaleRange(q);
+      if (+key < min || +key > max) return;
+      setScale(curQ, key);
+    } else if (isChoice(q)) {
+      const o = /^[1-9]$/.test(key) ? q.options[key - 1] : q.options.find((_, i) => keyOf(q, i).cap.toLowerCase() === key);
+      if (!o) return;
+      pickOption(curQ, o.label);
+    } else return;
+    e.preventDefault();
+  });
+})();
+</script>
+</body>
+</html>
